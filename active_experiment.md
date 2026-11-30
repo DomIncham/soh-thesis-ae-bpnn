@@ -33,7 +33,7 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 - Current advisor round: Round 7 (Stage 2 of the R7-C2 roadmap) — advisor review of Round 6B received 2026-11-17 (`Round 7 Advisor Comment.txt`), transcribed as R7-C5 in `advisor_directives.md`
 - Round 6/6B status: COMPLETE — advisor agreed warm fine-tuning alone is the primary adaptation method (calibration dropped; no consistent benefit on top of FT, and calibration-only unstable/degenerate)
-- Current work phase: Stage 2 planning — PAEV work plan drafted (`Autoencoder/round3_phase1/round7_stage2_work_plan.md`); NO experiment executed yet (PAEV approval gate)
+- Current work phase: Stage 2 planning — PAEV work plan drafted (`Autoencoder/round7_stage2/round7_stage2_work_plan.md`; Round 7 artifacts live in the new `Autoencoder/round7_stage2/` folder); NO experiment executed yet (PAEV approval gate)
 - Current objective: Dom approves the Stage-2 plan → P7-1 script + smoke → P7-2 cost checkpoint → full run → learning-curve report
 - Current blocker: PAEV approval pending (Dom); also Dom's open question whether "full target-domain training" (7 non-test cells, test cell held out) matches the advisor's intent before running
 - New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as repeated-combination evidence

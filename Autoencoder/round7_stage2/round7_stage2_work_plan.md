@@ -53,7 +53,7 @@ explicit advisor note before we run it.
 
 ## Steps
 
-### P7-1 — Script `phase7_learning_curve.py` (Capi)
+### P7-1 — Script `phase7_learning_curve.py` (Capi) — ALL Round 7 code/outputs live in `Autoencoder/round7_stage2/`
 1. Load C5T CS2 features (same include_cell/cap_ok filter as 6B) and the NASA source per
    (pool, seed) — reuse `phase5_cs2_clean5t.py` scaffolding (backbone refit + rotated selection),
    then the L0 per-cycle dump for level-0 metrics.
@@ -96,8 +96,21 @@ Smoke results + measured per-fit time → final cost estimate → confirm R (3 o
   (prove/confirm/successfully, em dash, bold-** etc., per the 6B standard).
 
 ### P7-5 — Close-out
-`advisor_rounds/round_07_record.md`; update `active_experiment.md` §1–2; commit + push explicit
-paths; report ready for Dom's PDF conversion and advisor submission.
+Update `advisor_rounds/round_07_record.md` (status → EXECUTED + evidence pointers); update
+`active_experiment.md` §1–2; commit + push explicit paths.
+
+### P7-6 — Dom's deliverable steps (PDF + Antigravity + advisor submission)
+1. Capi finishes `round7_learning_curve.md` (verify script green + grep checklist clean) and
+   confirms GitHub links HTTP 200 + raw hash match (6B procedure).
+2. **Dom:** open the `.md` in Antigravity → convert to PDF (learning-curve figure must survive
+   conversion — check the figure renders, not a broken image).
+3. **Dom:** pre-send check — page count sane, table not split mid-column, no `##`/markdown
+   artifacts, filename per convention (`round7_learning_curve`), then send to the advisor
+   (YF.Luo@mail.ntust.edu.tw).
+4. **Dom:** after the advisor's reply arrives → drop the reply file in
+   `Comment Prof and Report/Comment Prof/` (do NOT rename/modify the original), tell Capi →
+   next session transcribes it and (if PASS) Round 7 closes and Stage 3 (Round 8) planning starts.
+5. Capi: update `round_07_record.md` + card with the submission date and reply status.
 
 ## Risks
 

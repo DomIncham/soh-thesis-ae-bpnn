@@ -2,7 +2,7 @@
 
 - **Received:** 2026-11-17 (`Comment Prof and Report/Comment Prof/Round 7 Advisor Comment.txt`,
   30 lines, advisor review of the Round 6B closure report)
-- **Status:** PLANNING — PAEV plan drafted and revised (`Autoencoder/round3_phase1/round7_stage2_work_plan.md`);
+- **Status:** PLANNING — PAEV plan drafted and revised (`Autoencoder/round7_stage2/round7_stage2_work_plan.md`);
   awaiting Dom's approval; NO experiment executed
 - **Round 6/6B verdict:** COMPLETE — advisor agrees warm fine-tuning alone is the primary
   adaptation method going forward (calibration-only unstable/degenerate; no consistent benefit on
