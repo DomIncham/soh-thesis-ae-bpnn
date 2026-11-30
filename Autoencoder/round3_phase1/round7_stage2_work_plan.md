@@ -31,7 +31,15 @@ path r defines growing FT sets of sizes 1, 2, 3 (nested prefixes). FULL = all 7 
 | 1 | FT-1 | R × 1 warm fits (30 ep) | light |
 | 2 | FT-2 | R × 1 warm fits (30 ep, ~2× rows) | light |
 | 3 | FT-3 | R × 1 warm fits (30 ep, ~3× rows) | light |
+| 0–3 | Cal-only (reference, per level) | 0 NN fits — fit y=a·ŷ+b on the k labeled cells (from the L0 dump), apply to t | near-free (least squares only) |
 | full | FULL reference | 1 from-scratch supervised fit (select_ep inner loop over the 7 training cells, then refit on all 7) | heaviest — measured in smoke |
+
+**Why Cal-only stays in the table:** the roadmap PDF (Stage 2, "Required work" bullet 2) asks each
+level to compare zero-shot / output calibration / warm fine-tuning / from-scratch "where
+applicable"; the 2026-11-17 letter makes FT-only the fixed PRIMARY strategy. Both are satisfied by
+the 4-arm table with FT as the decision arm and Cal-only as a labeled reference (degenerate-rate
+disclosed per level, R6-C4). 6B evidence (cal degenerate 50/80 at k=1; no benefit on top of FT)
+predicts it will lose — that is a result, not a problem (R7-C3).
 
 **Budget (R = 3 paths):** FT runs = 8 t × 10 (pool,seed) × 3 levels × 3 paths = **720**;
 FULL runs = **80**. Cost estimate = smoke-measured seconds-per-fit × fits (memory rule: never
@@ -49,10 +57,13 @@ explicit advisor note before we run it.
 1. Load C5T CS2 features (same include_cell/cap_ok filter as 6B) and the NASA source per
    (pool, seed) — reuse `phase5_cs2_clean5t.py` scaffolding (backbone refit + rotated selection),
    then the L0 per-cycle dump for level-0 metrics.
-2. Arms: warm FT on the path prefix (k = 1, 2, 3) — identical `warm_fit`; FULL from-scratch with
-   inner `select_ep` over the 7 training cells then refit. Outputs: per-run summary CSV
-   (pool, seed, t, level, path, subset cells, MAE, RMSE, R², sel_*, guards) + per-row dump CSV,
-   append-mode with resume checkpoints (6B pattern; smoke/full file separation — the 6B bug stays closed).
+2. Arms: warm FT on the path prefix (k = 1, 2, 3) — identical `warm_fit`; Cal-only per level
+   (least squares a, b on the k labeled cells' L0 predictions, same degeneracy criterion/fallback
+   as 6B, 0 NN fits); FULL from-scratch with inner `select_ep` over the 7 training cells then refit.
+   Outputs: per-run summary CSV (pool, seed, t, level, path, subset cells, arm, MAE, RMSE, R²,
+   **data-cost columns: n_labeled_cells, n_labeled_cycles, fit_seconds (measured), inference_seconds**,
+   sel_*, guards) + per-row dump CSV, append-mode with resume checkpoints (6B pattern;
+   smoke/full file separation — the 6B bug stays closed).
 3. Asserts: (i) t's rows never in any FT/FULL fit input; (ii) L0 metrics recomputed from the dump
    match the 6B report; (iii) row sets identical across levels per (pool, seed, t); (iv) diverged
    runs recorded as guard rows, never dropped silently; (v) degenerate/backbone notes carried
@@ -69,11 +80,18 @@ Smoke results + measured per-fit time → final cost estimate → confirm R (3 o
 (pool, seed, t), guard/fallback counts reported (R6-C4 standing disclosure).
 
 ### P7-4 — Analysis `phase7_analysis.py` + report `round7_learning_curve.md`
-- Matched table: level × {MAE, RMSE, R²} mean+median (unstable folds expected at k=1 — report both),
-  recovery % vs L0 and vs FULL (both labeled, per R7-C1 definitions carried over), fallback rate.
+- Matched table: level × arm × {MAE, RMSE, R²} mean+median (unstable folds expected at k=1 — report
+  both), recovery % vs L0 and vs FULL (both labeled, per R7-C1 definitions carried over), fallback
+  rate, data-cost columns (labeled cells, labeled cycles, fit time, inference time).
+- **Expected-evidence checklist (PDF Stage 2):** (a) learning curve — labeled target cells vs
+  MAE/RMSE; (b) transfer learning vs full target-domain retraining comparison; (c) the minimum
+  target-data level reaching ≈80–90% of FULL performance (stated explicitly, even if no level
+  reaches it — reported honestly).
 - Learning curve figure (x = 0/1/2/3/7 target cells; y = median MAE + recovery), per-cell spaghetti
   overlay; consistency panel (direction counts per cell × seed).
 - Effect size first, Wilcoxon second and labeled as repeated-combination evidence (R7-C5).
+- **Decision point (PDF):** choose the transfer strategy with the best balance of target-data
+  demand, stability, and accuracy — stated in the report's closing section.
 - Assert-loop verifier `phase7_report_verify.py` (every number vs source CSVs) + grep checklist
   (prove/confirm/successfully, em dash, bold-** etc., per the 6B standard).
 
