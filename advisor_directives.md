@@ -366,12 +366,12 @@ diagnosis-first sequence, fallback-rate requirement, progression report format).
 ## Round 7 (Source: `Comment Prof and Report/Comment Prof/Round 6B Advisor Comment.txt` +
 `Round 6B _Dom_Research_Roadmap_After_Round6.pdf`, received 2026-11-13)
 
-**Status:** ⏳ ACTIVE. Advisor's verdict on the Round 6 report: diagnosis clear — feature-space
-domain shift is the leading explanation for NASA→CALCE transfer failure (common-SOH-range test,
-feature-support analysis, Ridge baseline, unsupervised affine alignment are coherent). One issue
-must be CLOSED before the next stage: the current Lc is not a pure one-cell output calibration.
-**Round 6B = calibration closure** (Stage 1 of the roadmap). Round 7 proper = Stage 2
-(target-data-efficient transfer learning) — NOT started until Round 6B is submitted and reviewed.
+**Status:** ⏳ ACTIVE — Stage 2 (Round 7 target-data-efficiency) now UNLOCKED. Advisor's verdict on
+the Round 6B report (received 2026-11-17, `Round 7 Advisor Comment.txt`): comparison clear; warm
+fine-tuning alone is the primary adaptation method going forward; **Round 6B and Round 6 are
+COMPLETE** (see R7-C5). Original diagnosis from the Round 6 report stands: feature-space domain
+shift is the leading explanation for NASA→CALCE transfer failure. Round 7 proper = Stage 2
+(target-data-efficient transfer learning) — PAEV plan required before any experiment runs.
 
 ### R7-C0: Lc = warm fine-tuning + output calibration, not calibration-only
 - Current Lc: BPNN is warm-fine-tuned on the labeled CALCE cell first, then affine output
@@ -448,9 +448,36 @@ must be CLOSED before the next stage: the current Lc is not a pure one-cell outp
 executed 2026-11-13; report `Autoencoder/round3_phase1/round6b_closure.md`, 57 asserted numbers;
 awaiting submission and advisor review before Stage 2).
 
-*Last updated: 2026-11-13 — Round 6 appended (R6-C0…C5) + Round 7 appended (R7-C0: Round 6B
-calibration closure, R7-C1: reporting corrections, R7-C2: Stage 1–5 roadmap, R7-C3: research rules,
-R7-C4: immediate instruction).*
+### R7-C5: Round 6B verdict + Stage 2 (Round 7) directive (Source: `Comment Prof/Round 7 Advisor Comment.txt`, received 2026-11-17)
+
+- **Verdict on Round 6B:** comparison sufficiently clear; advisor agrees **warm fine-tuning alone
+  is the primary adaptation method going forward** (calibration-only less stable — many degenerate
+  calibration lines; calibration after warm fine-tuning gives no consistent additional benefit).
+  **Round 6B and Round 6 are COMPLETE.** Go-ahead for Stage 2 granted.
+- **New standing reporting rule (from the 6B review):** the 80 matched runs are repeated
+  combinations of pools, seeds, and target cells, NOT 80 independent batteries. Keep the Wilcoxon
+  result, but also emphasize **effect size and consistency across target cells/seeds**; never
+  interpret the p-value as evidence from 80 independent samples.
+- **Round 7 (Stage 2) — target-data-efficient transfer learning**, FT-only as the FIXED adaptation
+  strategy; only the amount of labeled target data changes. Required arms (minimum):
+  1. **0 target cells** — zero-shot reference (L0);
+  2. **1 target cell** — warm fine-tuning;
+  3. **2 target cells** — warm fine-tuning;
+  4. **3 target cells** — warm fine-tuning;
+  5. **full target-domain training** — reference upper bound.
+- **Held-out target test cells completely unseen** during adaptation AND model selection.
+- **Main objective:** how much target-domain data is required to recover most of the performance
+  achievable by full target-domain training.
+- **Report:** MAE, RMSE, R2, and recovery relative to BOTH the zero-shot and the full-training
+  references.
+- **Key deliverable:** learning curve — number of target batteries used for adaptation → SOH
+  estimation error / performance recovery.
+- **Fixed factors:** model, feature set, and validation protocol held fixed so the only changing
+  factor is the amount of target-domain data (C5T feature set, cfg [8,4]/l2=0.0001, 30-epoch warm
+  FT with frozen NASA normalisation, run-level statistics per R7-C3/C5).
+
+*Last updated: 2026-11-17 — R7-C5 appended (Round 6B verdict: COMPLETE; Stage 2 go-ahead;
+effect-size reporting rule; Round 7 target-data-efficiency spec).*
 
 **Source verification (2026-11-13):** both originals read and checked against this section —
 `Comment Prof/Round 6B Advisor Comment.txt` (two letters: calibration closure + roadmap

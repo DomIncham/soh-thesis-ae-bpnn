@@ -31,15 +31,15 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 > This section is mutable. Update it whenever the advisor round, work phase, objective, blocker, scope, or thesis-writing status changes.
 
-- Current advisor round: Round 6B (Stage 1 of the R7-C2 roadmap) — comment received 2026-11-13, transcribed into `advisor_directives.md` §Round 7 as R7-C0…C4 (source files renamed by Dom: `Round 6B Advisor Comment.txt`, `Round 6B _Dom_Research_Roadmap_After_Round6.pdf`)
-- Current work phase: Round 6B EXECUTED and verified (P6B-1…P6B-4 complete, 2026-11-13); report `round6b_closure.md` ready — awaiting Dom's PDF conversion and advisor submission
-- Current objective: submission and advisor review of the calibration-closure addendum; after review passes, Round 6 is COMPLETE (R7-C2) and Stage 2 (Round 7 target-data-efficiency) may be planned
-- Current blocker: none on our side — Dom converts `Autoencoder/round3_phase1/round6b_closure.md` to PDF in Antigravity and sends it to the advisor
+- Current advisor round: Round 7 (Stage 2 of the R7-C2 roadmap) — advisor review of Round 6B received 2026-11-17 (`Round 7 Advisor Comment.txt`), transcribed as R7-C5 in `advisor_directives.md`
+- Round 6/6B status: COMPLETE — advisor agreed warm fine-tuning alone is the primary adaptation method (calibration dropped; no consistent benefit on top of FT, and calibration-only unstable/degenerate)
+- Current work phase: Stage 2 planning — PAEV work plan drafted (`Autoencoder/round3_phase1/round7_stage2_work_plan.md`); NO experiment executed yet (PAEV approval gate)
+- Current objective: Dom approves the Stage-2 plan → P7-1 script + smoke → P7-2 cost checkpoint → full run → learning-curve report
+- Current blocker: PAEV approval pending (Dom); also Dom's open question whether "full target-domain training" (7 non-test cells, test cell held out) matches the advisor's intent before running
+- New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as repeated-combination evidence
+- Roadmap position: Stage 2 Round 7 (target-data-efficiency learning curve) → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
+- Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
 - Thesis drafting: still out of scope until the advisor answers the title question
-- Key constraint (R7-C0): calibration-only = BPNN completely frozen, fit y=a·ŷ+b on ONE labeled CALCE cell, apply to the other seven cells; warm fine-tuning only = existing Adapt2; warm fine-tuning + calibration = current Lc renamed. Matched cells and seeds.
-- Roadmap after Round 6 (R7-C2): Stage 1 Round 6B → Stage 2 Round 7 target-data-efficiency → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 time-frequency fusion → Stage 5 Round 10 final generalization benchmark. One stage at a time; do NOT start Round 7 (Stage 2) until Round 6B results are submitted and reviewed
-- Standing requirement (R6-C4): fallback-rate disclosure continues in every Round 6B experiment
-- Reporting corrections (R7-C1): "gap recovered" renamed to "MAE reduction relative to matched L0"; distinguish unique cycles vs prediction instances; emphasize run-level consistency (10/10 runs, paired run-level test) over repeated prediction rows
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
 
 ## 2. Previous Session Handoff
@@ -48,35 +48,31 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 6B calibration closure, 2026-11-13)
+### Completed (Round 6B review processed + Stage 2 planned, 2026-11-17)
 
-- R7-C0 3-way matched comparison DONE: Cal-only (new, frozen BPNN, 0 NN fits — backbone = P6-2 L0 dump `phase6_preds_transfer_full.csv`, 49,220 rows) / FT-only (Adapt2 C5T reused) / FT+Cal (Lc renamed). Matched keys: 2 pools × 5 seeds × 8 adapt cells = 80 runs, verified 1:1 across arms; backbone tolerance 0.0219 %SOH (retrain check committed).
-- Result: FT-only best (median MAE 11.95 vs Cal 13.66 / FT+Cal 12.18 / L0 23.75; FT vs Cal p=0.0024); adding calibration on top of FT shows no further benefit we could detect (p=0.43). Cal-only degenerate 50/80 (identity fallback exact vs L0 50/50); Lc degenerate 45/80 replicates Round 6. Diagnostic (n=25 joint non-deg): Cal-only 9.00 vs FT+Cal 12.25, p=0.96 — labeled diagnostic, not a performance claim. Decision point answered: warm fine-tuning alone is the simplest defensible method.
-- R7-C1 corrections applied in the report: recovery under BOTH definitions with labels ((a) MAE reduction relative to matched L0: 0.0/42.8/37.1% median; (b) transfer-gap recovery with per-run matched within floor 2.809: 0.0/50.1/42.7%); unique cycles (4,922) vs prediction instances (49,220 L0 / 344,540 cal-only); statistics run-level only (Wilcoxon n=80); La-quantile kept degenerate.
-- Roadmap Stage-1 evidence complete: matched table with MAE/RMSE/R² + labels-used/weights-updated columns; L0, Lb-affine (median 11.53, protocol note: single-cell rows) and La retained as references; decision-point statement in §5.
-- Audits: two analysis bugs caught and fixed before reporting (L0 reference pooled 8 cells instead of matched 7 — identity-fallback structural check 50/50 exact; smoke/full output contamination prevented by file separation). Independent recomputation (scipy linregress) matches all 80 Cal-only runs; Lc summary re-verified vs raw ladder dump 80/80; Adapt2 row sets match the L0 dump.
-- Verification: `phase6b_report_verify.py` — 61/61 report numbers asserted against source CSVs; grep checklist clean (prove/confirm/successfully, em dash, **, curly quotes, -ly adverbs all 0; identifier whitelist for Cal-only/FT-only/filenames).
-- `advisor_rounds/round_06b_record.md` written; pointer added to `advisor_directives.md` §Round 7.
-- GitHub links added to the report (§8): 12 blob links all HTTP 200; raw content hash-verified against repo HEAD 13/13 (the earlier mismatch was CRLF in the working copy + a sha256sum backslash-prefix artifact — both diagnosed, not real differences).
+- Read `Round 7 Advisor Comment.txt` (received 2026-11-17, unmodified): advisor PASS on Round 6B — comparison clear; warm fine-tuning alone adopted as the primary adaptation method; Round 6 COMPLETE; Stage 2 go-ahead granted; new reporting rule (effect size + consistency over p-value-as-80-independent-samples).
+- Transcribed as R7-C5 into `advisor_directives.md` (verbatim-faithful; source file untouched); Round 7 header status updated (Stage 2 UNLOCKED, Round 6 COMPLETE).
+- Stage-2 PAEV plan drafted: `Autoencoder/round3_phase1/round7_stage2_work_plan.md` — 5 levels (L0 zero-shot from the existing dump / FT-1/2/3 warm FT on nested path prefixes of the 7 non-test cells / FULL supervised from-scratch reference), R=3 subset paths × 8 test cells × 2 pools × 5 seeds ≈ 720 FT runs + 80 FULL runs (cost = smoke-measured × fits; fallback R=2 if >16 h CPU); held-out test cell excluded from all fitting and selection (asserted); effect-size-first statistics per R7-C5.
+- Pipeline facts verified for the plan: FT-only arm = `phase5_cs2_adapt2_c5t_full.csv` (80 runs, pools room/all13, 5 seeds, cfg [8,4]/l2=0.0001, 30-epoch warm_fit, NASA normalisation frozen); L0 per-cycle dump `phase6_preds_transfer_full.csv` (49,220 rows) gives level-0 metrics with zero compute.
 
 ### Unresolved
 
-- Dom: convert `round6b_closure.md` to PDF in Antigravity (table-only addendum, no figures) and send to the advisor; on review pass, Round 6 is COMPLETE.
-- After advisor review: Stage 2 (Round 7) target-data-efficiency PAEV plan — NOT started (R7-C4 gate).
-- active_experiment.md pruning: Dom to confirm section 5 headline numbers refresh at next pruning (this card §5 still shows Round-4-era cross-dataset numbers).
+- Dom: approve the Stage-2 PAEV plan (and optionally confirm the "full target-domain training = 7 non-test cells" interpretation with the advisor before the full run).
+- Then: P7-1 script + smoke → P7-2 cost checkpoint → P7-3 full run → P7-4 report.
+- Round 6B report PDF conversion was superseded: advisor already reviewed the sent report (PASS 2026-11-17).
 
 ### Files changed (this session)
 
-- `phase6b_calibration_only.py` (+_smoke CSVs, `phase6b_cal_only.csv` 80 runs, `phase6b_cal_only_preds.csv` 344,540 rows), `phase6b_analysis.py`, `phase6b_matched_3way.csv` (80 rows, MAE/RMSE/R² per arm), `phase6b_backbone_equivalence_check.py`, `round6B_work_plan.md`, `round6b_closure.md`, `phase6b_report_verify.py`, `advisor_rounds/round_06b_record.md`, `advisor_directives.md` (Round 7 + source verification + record pointer).
+- `advisor_directives.md` (R7-C5 + Round 7 status header), `Autoencoder/round3_phase1/round7_stage2_work_plan.md` (new), `active_experiment.md` (§1–2).
 
 ### Verification
 
-- All numbers in `round6b_closure.md` programmatically asserted (61/61); grep checklist clean.
-- Commit chain this session: c2d51bb → 4be2596 → fabec02 → 060833b → (P6B-2/3 commits) → e81d55f → final; all pushed to main.
+- Advisor comment read from the original file (30 lines, mtime 2026-11-17 17:32); transcription checked line-by-line against it; original not modified.
+- Plan grounded in source files read this session: `phase4_cs2_adapt2.py`, `phase5_cs2_clean5t.py` (arm structure, warm_fit, selection), `phase5_cs2_adapt2_c5t_full.csv` (80-run schema), `round_06b_record.md`, 6B work plan (format).
 
 ### First action (next session)
 
-- If the advisor's Round 6B review has arrived: transcribe it, confirm Round 6 COMPLETE, then draft the Stage 2 (Round 7) PAEV plan under R7-C2/C3 (levels 0/1/2/3 labeled cells + full-retraining reference; cost tracking; multi-split target-cell selection). If not arrived: low-risk maintenance only.
+- If Dom approves the PAEV plan: execute P7-1 (`phase7_learning_curve.py` + smoke, 1 pool × 2 seeds × 1 test cell × R=1 × all levels; measure per-fit time; verify asserts) and stop at the P7-2 cost checkpoint. If Dom wants advisor confirmation of the FULL-reference interpretation first: draft that one-paragraph question for the advisor email instead.
 
 ## 4. Where we are
 
