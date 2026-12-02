@@ -45,8 +45,8 @@ def prog(msg):
     print(f"[{int(el // 3600):02d}:{int(el % 3600 // 60):02d}:{int(el % 60):02d}] {msg}", flush=True)
 
 
-def _dump(path, pool, seed, cell, level, path_id, y, yhat):
-    pd.DataFrame(dict(pool=pool, seed=seed, cell=cell, level=level, path_id=path_id,
+def _dump(path, pool, seed, cell, arm, level, path_id, y, yhat):
+    pd.DataFrame(dict(pool=pool, seed=seed, cell=cell, arm=arm, level=level, path_id=path_id,
                       cycle=np.arange(1, len(y) + 1),
                       y=np.round(np.asarray(y, float), 4),
                       yhat=np.round(np.asarray(yhat, float), 4))
@@ -229,7 +229,7 @@ def main():
                         dmp = dmp.sort_values("cycle")
                         d_mae = abs(float(np.mean(np.abs(dmp.yhat.values - p0))))
                         assert d_mae <= L0_TOL, f"L0 dump mismatch {pool} s{seed} {t}: {d_mae:.4f}"
-                    _dump(DUMP, pool, seed, t, 0, -1, y_te, p0)
+                    _dump(DUMP, pool, seed, t, "L0", 0, -1, y_te, p0)
                     emit(row(pool, seed, t, "L0", 0, -1, [], 0, 0.0, inf_s,
                              dims, l2, ep, sel_deg, metrics(y_te, p0)))
                     m0 = metrics(y_te, p0)
@@ -260,7 +260,7 @@ def main():
                                 prog("  [guard] warm diverged")
                                 p = np.full(int(m_te.sum()), np.nan)
                                 fit_s = time.perf_counter() - t1
-                            _dump(DUMP, pool, seed, t, k, pid, y_te, p)
+                            _dump(DUMP, pool, seed, t, f"FT-{k}", k, pid, y_te, p)
                             emit(row(pool, seed, t, f"FT-{k}", k, pid, subset, int(m_a.sum()),
                                      fit_s, np.nan, dims, l2, ep, sel_deg, metrics(y_te, p)))
                         keycal = (pool, seed, t, f"CAL-{k}", k, pid)
@@ -271,7 +271,7 @@ def main():
                             a_, b_, deg = cal_ab(y_lab, yh_lab)
                             p_cal = a_ * p0 + b_
                             inf_s = time.perf_counter() - tt
-                            _dump(DUMP, pool, seed, t, k, pid, y_te, p_cal)
+                            _dump(DUMP, pool, seed, t, f"CAL-{k}", k, pid, y_te, p_cal)
                             emit(row(pool, seed, t, f"CAL-{k}", k, pid, subset,
                                      sum(int(cellmask[c].sum()) for c in subset), 0.0, inf_s,
                                      dims, l2, ep, sel_deg, metrics(y_te, p_cal), deg_flag=deg))
@@ -316,7 +316,7 @@ def main():
                         prog("  [guard] FULL refit diverged")
                         p_f = np.full(int(m_te.sum()), np.nan)
                     fit_s = time.perf_counter() - t0f
-                    _dump(DUMP, pool, seed, t, 7, -1, y_te, p_f)
+                    _dump(DUMP, pool, seed, t, "FULL", 7, -1, y_te, p_f)
                     emit(row(pool, seed, t, "FULL", 7, -1, train_cells, n_lab, fit_s, np.nan,
                              d2, l22, ep2, f_deg, metrics(y_te, p_f)))
                     prog(f"[FULL {pool} s{seed}] t={t} cfg={d2}/{l22} ep={ep2} "
