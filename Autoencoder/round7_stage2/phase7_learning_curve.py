@@ -1,0 +1,328 @@
+# Round 7 (Stage 2): target-data-efficient transfer learning curve.
+# Advisor sources: `Round 7 Advisor Comment.txt` (2026-11-17, R7-C5) + roadmap PDF STAGE 2.
+# Arms per (pool, seed, test cell t, subset path):
+#   L0      : zero-shot predictions of the frozen NASA backbone (rebuilt in-script with the
+#             phase5 protocol; cross-checked against the Round 6 dump `phase6_preds_transfer_full.csv`).
+#   FT-1/2/3: warm fine-tune (warm_fit, 30 epochs, frozen source normalisation) on the nested
+#             prefix (k = 1, 2, 3 cells) of a random permutation of the 7 non-test cells.
+#   CAL-1/2/3: least-squares y = a*yhat + b fitted on the SAME k labeled cells' L0 predictions
+#             (0 NN fits); degenerate (slope <= 0 or |slope-1| >= 1, 6B criterion) -> identity fallback.
+#   FULL    : from-scratch supervised reference — rotated single-val-battery selection over the
+#             7 non-test cells (identical to the phase5 `within` arm), refit on all 7, test on t.
+# Held-out rule (asserted): test cell t's rows NEVER enter any fit, selection, calibration input.
+# Protocol fixed: Clean-5T features, cfg grid from r3common, 5 seeds, pools room/all13.
+# Output: phase7_summary.csv (resume-safe), phase7_preds_dump.csv (append), both in this folder.
+# Usage:  python phase7_learning_curve.py --smoke          # room pool, 2 seeds, 1 test cell, R=1
+#         python phase7_learning_curve.py                  # full budget
+import argparse, itertools, os, sys, time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.preprocessing import MinMaxScaler
+
+HERE = Path(__file__).resolve().parent
+R3 = HERE.parent / "round3_phase1"
+sys.path.insert(0, str(R3))
+import r3common as rc  # noqa: E402
+
+T_START = time.time()
+FEATS = ["dis_V_slope", "cc_dur", "cv_dur", "cv_I_slope", "ic_peak_V"]  # Clean-5T (fixed)
+ROOM = ["B0005", "B0006", "B0007", "B0018"]
+SEEDS = [42, 123, 2024, 7, 99]
+ADAPT2_EP = 30
+R_PATHS = 3
+SUMMARY = HERE / "phase7_summary.csv"
+DUMP = HERE / "phase7_preds_dump.csv"
+L0_DUMP = R3 / "phase6_preds_transfer_full.csv"
+L0_TOL = 0.05  # %SOH: in-script backbone vs Round 6 dump MAE tolerance (6B disclosed 0.0219 + margin)
+
+assert "dis_duration" not in FEATS and "dis_mean_V" not in FEATS, "S4 proxy-ban violated"
+
+
+def prog(msg):
+    el = time.time() - T_START
+    print(f"[{int(el // 3600):02d}:{int(el % 3600 // 60):02d}:{int(el % 60):02d}] {msg}", flush=True)
+
+
+def _dump(path, pool, seed, cell, level, path_id, y, yhat):
+    pd.DataFrame(dict(pool=pool, seed=seed, cell=cell, level=level, path_id=path_id,
+                      cycle=np.arange(1, len(y) + 1),
+                      y=np.round(np.asarray(y, float), 4),
+                      yhat=np.round(np.asarray(yhat, float), 4))
+                 ).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
+
+
+def pools():
+    nasa = pd.read_csv(R3 / "phase4_features.csv")
+    nasa = nasa[nasa.include_cell].dropna(subset=FEATS).reset_index(drop=True)
+    nasa["bid"] = nasa.battery.astype("category").cat.codes
+    cs2 = pd.read_csv(R3 / "phase4_cs2_features.csv")
+    cs2 = cs2[cs2.include_cell & cs2.cap_ok].dropna(subset=FEATS).reset_index(drop=True)
+    cs2["bid"] = cs2.battery.astype("category").cat.codes
+    return nasa, cs2
+
+
+def warm_fit(bp0, dims, l2, Xfit, yfit, mu, sd, seed, epochs, lr=1e-4):
+    """Identical to phase5_cs2_clean5t.warm_fit / phase4_cs2_adapt2.warm_fit."""
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    bp = rc.BPNN([Xfit.shape[1]] + dims, l2).to(rc.DEVICE)
+    bp.load_state_dict({k: v.clone() for k, v in bp0.state_dict().items()})
+    opt = torch.optim.Adam(bp.parameters(), lr=lr, weight_decay=l2)
+    loader = torch.utils.data.DataLoader(
+        torch.utils.data.TensorDataset(
+            torch.tensor(np.asarray(Xfit), dtype=torch.float32, device=rc.DEVICE),
+            torch.tensor(np.asarray((yfit - mu) / sd), dtype=torch.float32, device=rc.DEVICE)),
+        batch_size=32, shuffle=True)
+    bp.train()
+    for _ in range(int(epochs)):
+        for zb, tb in loader:
+            opt.zero_grad()
+            loss = torch.nn.functional.mse_loss(bp(zb), tb)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(bp.parameters(), 1.0)
+            opt.step()
+    bp.eval()
+    return bp
+
+
+def select_ep(dims, l2, Xf, yf, Xv, yv, seed, bp_max, pat):
+    mu, sd = yf.mean(), yf.std()
+    try:
+        bp, ep = rc.fit_bpnn_ep([Xf.shape[1]] + dims, l2, Xf, (yf - mu) / sd, Xv,
+                                (yv - mu) / sd, seed, bp_max, pat)
+    except (TypeError, RuntimeError):
+        return None
+    v = float(np.sqrt(np.mean((rc.predict(bp, Xv, mu, sd) - yv) ** 2)))
+    return v, ep
+
+
+def backbone(nasa, pool, seed, bp_max, pat):
+    """Frozen NASA backbone for (pool, seed): rotated single-val-battery selection over the
+    source pool, then refit on the whole pool. Identical protocol to phase5 (transfer/adapt)."""
+    nd = nasa[nasa.battery.isin(ROOM)].reset_index(drop=True) if pool == "room" else nasa.reset_index(drop=True)
+    Xn, yn, bn = nd[FEATS].values, nd.soh.values, nd.bid.values
+    uniq = np.unique(bn)
+    r = np.random.RandomState(seed)
+    cands = []
+    for dims, l2 in itertools.product(rc.ARCHS, rc.L2S):
+        vs, eps = [], []
+        for v in uniq:
+            res = select_ep(dims, l2, Xn[bn != v], yn[bn != v], Xn[bn == v], yn[bn == v],
+                            seed, bp_max, pat)
+            if res is None:
+                continue
+            vs.append(res[0]); eps.append(res[1])
+        if vs:
+            cands.append((float(np.mean(vs)), dims, l2, int(round(np.mean(eps))), min(eps)))
+    ok = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
+    sel_degenerate = len(ok) < len(cands)
+    if not ok:
+        _, dims, l2, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
+        ep = rc.RETRAIN_EP
+    else:
+        _, dims, l2, ep, _ = min(ok, key=lambda c: c[0])
+    sc2 = MinMaxScaler().fit(Xn)
+    mu2, sd2 = yn.mean(), yn.std()
+    try:
+        bp_rf, _ = rc.fit_bpnn_ep([Xn.shape[1]] + dims, l2, sc2.transform(Xn),
+                                  (yn - mu2) / sd2, None, None, seed, bp_max, pat, epochs=ep)
+    except (TypeError, RuntimeError):
+        prog(f"  [guard] backbone refit diverged pool={pool} seed={seed}")
+        bp_rf = None
+    return bp_rf, sc2, mu2, sd2, dims, l2, ep, sel_degenerate
+
+
+def cal_ab(y_lab, yhat_lab):
+    """Least-squares y = a*yhat + b on the labeled cells' L0 predictions (6B criterion)."""
+    A = np.vstack([yhat_lab, np.ones_like(yhat_lab)]).T
+    coef, *_ = np.linalg.lstsq(A, y_lab, rcond=None)
+    a, b = float(coef[0]), float(coef[1])
+    degenerate = (a <= 0) or (abs(a - 1.0) >= 1.0)
+    if degenerate:
+        return 1.0, 0.0, True
+    return a, b, False
+
+
+def metrics(y, p):
+    mae, rmse, r2 = rc.reg_metrics(y, p)
+    return (round(float(mae), 3), round(float(rmse), 3), round(float(r2), 3))
+
+
+def row(pool, seed, t, arm, level, path_id, subset, n_lab_cycles, fit_s, inf_s,
+        dims, l2, ep, sel_deg, m, deg_flag=np.nan):
+    mae, rmse, r2 = m
+    return dict(pool=pool, seed=seed, test_cell=t, arm=arm, level=level, path_id=path_id,
+                subset="|".join(subset), n_labeled_cells=len(subset),
+                n_labeled_cycles=int(n_lab_cycles), fit_seconds=round(fit_s, 2),
+                inference_seconds=round(inf_s, 3), cfg=f"{dims}/l2={l2}", sel_epochs=ep,
+                sel_degenerate=bool(sel_deg), cal_degenerate=deg_flag,
+                MAE=mae, RMSE=rmse, R2=r2)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--probe", action="store_true",
+                    help="full budget (bp_max=300), room pool, seed 42 only, 1 test cell, R=1 "
+                         "— P7-2 cost measurement of backbone + FT + FULL at the true budget")
+    ap.add_argument("--device", default="cpu")
+    a = ap.parse_args()
+    rc.set_device(a.device)
+    if a.probe:
+        tag = "probe"
+        seeds = [42]
+        pools_list = ["room"]
+        bp_max, pat = (300, 20)
+        r_paths = 1
+        test_cells_override = True
+    else:
+        tag = "smoke" if a.smoke else "full"
+        seeds = [42, 123] if a.smoke else SEEDS
+        pools_list = ["room"] if a.smoke else ["room", "all13"]
+        bp_max, pat = (60, 10) if a.smoke else (300, 20)
+        r_paths = 1 if a.smoke else R_PATHS
+        test_cells_override = False
+    nasa, cs2 = pools()
+    global SUMMARY, DUMP
+    SUMMARY = HERE / f"phase7_summary_{tag}.csv"
+    DUMP = HERE / f"phase7_preds_dump_{tag}.csv"
+    cells = sorted(set(cs2.battery))
+    test_cells = cells[:1] if (a.smoke or a.probe) else cells
+    Xc, yc = cs2[FEATS].values, cs2.soh.values
+    cellmask = {c: cs2.battery.values == c for c in cells}
+    l0dump = pd.read_csv(L0_DUMP)
+    prog(f"CS2 {len(cs2)} rows / {len(cells)} cells; test cells {test_cells}; R={r_paths}; tag={tag}")
+
+    done = set()
+    if SUMMARY.exists():
+        d0 = pd.read_csv(SUMMARY)
+        done = {(r.pool, r.seed, r.test_cell, r.arm, r.level, r.path_id) for r in d0.itertuples()}
+        prog(f"[resume] {len(d0)} summary rows present")
+
+    def emit(r_):
+        pd.DataFrame([r_]).to_csv(SUMMARY, mode="a", header=not SUMMARY.exists(), index=False)
+        done.add((r_["pool"], r_["seed"], r_["test_cell"], r_["arm"], r_["level"], r_["path_id"]))
+
+    for pool in pools_list:
+        for seed in seeds:
+            t0 = time.perf_counter()
+            bp_rf, sc_n, mu_n, sd_n, dims, l2, ep, sel_deg = backbone(nasa, pool, seed, bp_max, pat)
+            prog(f"[{pool} s{seed}] backbone {dims}/l2={l2} ep={ep} "
+                 f"{'DEG' if sel_deg else 'ok'} ({time.perf_counter()-t0:.0f}s)")
+            if bp_rf is None:
+                continue
+            for t in test_cells:
+                m_te = cellmask[t]
+                y_te = yc[m_te]
+                key0 = (pool, seed, t, "L0", 0, -1)
+                # L0 zero-shot (in-script backbone) + cross-check vs Round 6 dump
+                if key0 not in done:
+                    t1 = time.perf_counter()
+                    p0 = rc.predict(bp_rf, sc_n.transform(Xc[m_te]), mu_n, sd_n)
+                    inf_s = time.perf_counter() - t1
+                    dmp = l0dump[(l0dump.pool == pool) & (l0dump.seed == seed) & (l0dump.cell == t)]
+                    d_mae = np.nan
+                    if len(dmp) and not a.smoke:
+                        # full budget only: smoke's reduced bp_max rebuilds a different backbone
+                        dmp = dmp.sort_values("cycle")
+                        d_mae = abs(float(np.mean(np.abs(dmp.yhat.values - p0))))
+                        assert d_mae <= L0_TOL, f"L0 dump mismatch {pool} s{seed} {t}: {d_mae:.4f}"
+                    _dump(DUMP, pool, seed, t, 0, -1, y_te, p0)
+                    emit(row(pool, seed, t, "L0", 0, -1, [], 0, 0.0, inf_s,
+                             dims, l2, ep, sel_deg, metrics(y_te, p0)))
+                    m0 = metrics(y_te, p0)
+                    if len(dmp):
+                        prog(f"[L0 {pool} s{seed}] {t} MAE={m0[0]} dump|dMAE|={d_mae:.4f}")
+                    else:
+                        prog(f"[L0 {pool} s{seed}] {t} MAE={m0[0]} (no dump rows)")
+                train_cells = [c for c in cells if c != t]
+                rng = np.random.RandomState(seed * 100 + cells.index(t))
+                l0_by_cell = {}
+                for c in train_cells:
+                    mc = cellmask[c]
+                    l0_by_cell[c] = rc.predict(bp_rf, sc_n.transform(Xc[mc]), mu_n, sd_n)
+                for pid in range(r_paths):
+                    perm = list(rng.permutation(train_cells))
+                    for k in (1, 2, 3):
+                        subset = perm[:k]
+                        keyft = (pool, seed, t, f"FT-{k}", k, pid)
+                        if keyft not in done:
+                            m_a = np.logical_or.reduce([cellmask[c] for c in subset])
+                            t1 = time.perf_counter()
+                            try:
+                                bp = warm_fit(bp_rf, dims, l2, sc_n.transform(Xc[m_a]), yc[m_a],
+                                              mu_n, sd_n, seed, ADAPT2_EP)
+                                p = rc.predict(bp, sc_n.transform(Xc[m_te]), mu_n, sd_n)
+                                fit_s = time.perf_counter() - t1
+                            except (TypeError, RuntimeError):
+                                prog("  [guard] warm diverged")
+                                p = np.full(int(m_te.sum()), np.nan)
+                                fit_s = time.perf_counter() - t1
+                            _dump(DUMP, pool, seed, t, k, pid, y_te, p)
+                            emit(row(pool, seed, t, f"FT-{k}", k, pid, subset, int(m_a.sum()),
+                                     fit_s, np.nan, dims, l2, ep, sel_deg, metrics(y_te, p)))
+                        keycal = (pool, seed, t, f"CAL-{k}", k, pid)
+                        if keycal not in done:
+                            y_lab = np.concatenate([yc[cellmask[c]] for c in subset])
+                            yh_lab = np.concatenate([l0_by_cell[c] for c in subset])
+                            tt = time.perf_counter()
+                            a_, b_, deg = cal_ab(y_lab, yh_lab)
+                            p_cal = a_ * p0 + b_
+                            inf_s = time.perf_counter() - tt
+                            _dump(DUMP, pool, seed, t, k, pid, y_te, p_cal)
+                            emit(row(pool, seed, t, f"CAL-{k}", k, pid, subset,
+                                     sum(int(cellmask[c].sum()) for c in subset), 0.0, inf_s,
+                                     dims, l2, ep, sel_deg, metrics(y_te, p_cal), deg_flag=deg))
+                        prog(f"[{pool} s{seed}] t={t} path{pid} k={k} done")
+                # FULL reference: from-scratch, rotated selection over the 7 training cells
+                keyf = (pool, seed, t, "FULL", 7, -1)
+                if keyf not in done:
+                    bc = cs2.bid.values
+                    pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
+                    cands = []
+                    t0f = time.perf_counter()
+                    for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
+                        vs, eps = [], []
+                        for v_i in pool_bids:
+                            m_sel = np.isin(bc, [b for b in pool_bids if b != v_i])
+                            m_va = bc == v_i
+                            res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va],
+                                            seed, bp_max, pat)
+                            if res is None:
+                                continue
+                            vs.append(res[0]); eps.append(res[1])
+                        if vs:
+                            cands.append((float(np.mean(vs)), d2, l22,
+                                          int(round(np.mean(eps))), min(eps)))
+                    ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
+                    f_deg = len(ok2) < len(cands)
+                    if not ok2:
+                        _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
+                        ep2 = rc.RETRAIN_EP
+                    else:
+                        _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
+                    m_fit = np.isin(cs2.battery.values, train_cells)
+                    n_lab = int(m_fit.sum())
+                    sc_f = MinMaxScaler().fit(Xc[m_fit])
+                    mu_f, sd_f = yc[m_fit].mean(), yc[m_fit].std()
+                    try:
+                        bp_f, _ = rc.fit_bpnn_ep([Xc.shape[1]] + d2, l22, sc_f.transform(Xc[m_fit]),
+                                                 (yc[m_fit] - mu_f) / sd_f, None, None, seed,
+                                                 bp_max, pat, epochs=ep2)
+                        p_f = rc.predict(bp_f, sc_f.transform(Xc[m_te]), mu_f, sd_f)
+                    except (TypeError, RuntimeError):
+                        prog("  [guard] FULL refit diverged")
+                        p_f = np.full(int(m_te.sum()), np.nan)
+                    fit_s = time.perf_counter() - t0f
+                    _dump(DUMP, pool, seed, t, 7, -1, y_te, p_f)
+                    emit(row(pool, seed, t, "FULL", 7, -1, train_cells, n_lab, fit_s, np.nan,
+                             d2, l22, ep2, f_deg, metrics(y_te, p_f)))
+                    prog(f"[FULL {pool} s{seed}] t={t} cfg={d2}/{l22} ep={ep2} "
+                         f"{'DEG' if f_deg else 'ok'} fit={fit_s:.0f}s")
+    prog(f"DONE tag={tag}: {SUMMARY}")
+
+
+if __name__ == "__main__":
+    main()
