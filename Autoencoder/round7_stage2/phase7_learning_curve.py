@@ -165,15 +165,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--probe", action="store_true",
-                    help="full budget (bp_max=300), room pool, seed 42 only, 1 test cell, R=1 "
+                    help="full budget (bp_max=300), seed 42 only, 1 test cell, R=1 "
                          "— P7-2 cost measurement of backbone + FT + FULL at the true budget")
+    ap.add_argument("--pool", default="room", help="probe only: source pool to measure")
     ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
     rc.set_device(a.device)
     if a.probe:
         tag = "probe"
         seeds = [42]
-        pools_list = ["room"]
+        pools_list = [a.pool]
         bp_max, pat = (300, 20)
         r_paths = 1
         test_cells_override = True
@@ -276,51 +277,61 @@ def main():
                                      sum(int(cellmask[c].sum()) for c in subset), 0.0, inf_s,
                                      dims, l2, ep, sel_deg, metrics(y_te, p_cal), deg_flag=deg))
                         prog(f"[{pool} s{seed}] t={t} path{pid} k={k} done")
-                # FULL reference: from-scratch, rotated selection over the 7 training cells
-                keyf = (pool, seed, t, "FULL", 7, -1)
-                if keyf not in done:
-                    bc = cs2.bid.values
-                    pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
-                    cands = []
-                    t0f = time.perf_counter()
-                    for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
-                        vs, eps = [], []
-                        for v_i in pool_bids:
-                            m_sel = np.isin(bc, [b for b in pool_bids if b != v_i])
-                            m_va = bc == v_i
-                            res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va],
-                                            seed, bp_max, pat)
-                            if res is None:
-                                continue
-                            vs.append(res[0]); eps.append(res[1])
-                        if vs:
-                            cands.append((float(np.mean(vs)), d2, l22,
-                                          int(round(np.mean(eps))), min(eps)))
-                    ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
-                    f_deg = len(ok2) < len(cands)
-                    if not ok2:
-                        _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
-                        ep2 = rc.RETRAIN_EP
-                    else:
-                        _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
-                    m_fit = np.isin(cs2.battery.values, train_cells)
-                    n_lab = int(m_fit.sum())
-                    sc_f = MinMaxScaler().fit(Xc[m_fit])
-                    mu_f, sd_f = yc[m_fit].mean(), yc[m_fit].std()
-                    try:
-                        bp_f, _ = rc.fit_bpnn_ep([Xc.shape[1]] + d2, l22, sc_f.transform(Xc[m_fit]),
-                                                 (yc[m_fit] - mu_f) / sd_f, None, None, seed,
-                                                 bp_max, pat, epochs=ep2)
-                        p_f = rc.predict(bp_f, sc_f.transform(Xc[m_te]), mu_f, sd_f)
-                    except (TypeError, RuntimeError):
-                        prog("  [guard] FULL refit diverged")
-                        p_f = np.full(int(m_te.sum()), np.nan)
-                    fit_s = time.perf_counter() - t0f
-                    _dump(DUMP, pool, seed, t, "FULL", 7, -1, y_te, p_f)
-                    emit(row(pool, seed, t, "FULL", 7, -1, train_cells, n_lab, fit_s, np.nan,
-                             d2, l22, ep2, f_deg, metrics(y_te, p_f)))
-                    prog(f"[FULL {pool} s{seed}] t={t} cfg={d2}/{l22} ep={ep2} "
-                         f"{'DEG' if f_deg else 'ok'} fit={fit_s:.0f}s")
+    # FULL reference — pool-invariant by construction (trained ONLY on CALCE data; no NASA
+    # pool input enters selection or fitting), so it is computed ONCE per (seed, test cell)
+    # and stored with pool="shared" (decision A, P7-2 2026-11-17; disclosed in the report).
+    # NOTE: an external edit had started this refactor with broken indentation/undefined
+    # variables; completed and verified here (2026-11-17).
+    bc = cs2.bid.values
+    for seed in seeds:
+        for t in test_cells:
+            keyf = ("shared", seed, t, "FULL", 7, -1)
+            if keyf in done:
+                continue
+            train_cells = [c for c in cells if c != t]
+            m_te = cellmask[t]
+            y_te = yc[m_te]
+            pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
+            cands = []
+            t0f = time.perf_counter()
+            for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
+                vs, eps = [], []
+                for v_i in pool_bids:
+                    m_sel = np.isin(bc, [b for b in pool_bids if b != v_i])
+                    m_va = bc == v_i
+                    res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va],
+                                    seed, bp_max, pat)
+                    if res is None:
+                        continue
+                    vs.append(res[0]); eps.append(res[1])
+                if vs:
+                    cands.append((float(np.mean(vs)), d2, l22,
+                                  int(round(np.mean(eps))), min(eps)))
+            ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
+            f_deg = len(ok2) < len(cands)
+            if not ok2:
+                _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
+                ep2 = rc.RETRAIN_EP
+            else:
+                _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
+            m_fit = np.isin(cs2.battery.values, train_cells)
+            n_lab = int(m_fit.sum())
+            sc_f = MinMaxScaler().fit(Xc[m_fit])
+            mu_f, sd_f = yc[m_fit].mean(), yc[m_fit].std()
+            try:
+                bp_f, _ = rc.fit_bpnn_ep([Xc.shape[1]] + d2, l22, sc_f.transform(Xc[m_fit]),
+                                         (yc[m_fit] - mu_f) / sd_f, None, None, seed,
+                                         bp_max, pat, epochs=ep2)
+                p_f = rc.predict(bp_f, sc_f.transform(Xc[m_te]), mu_f, sd_f)
+            except (TypeError, RuntimeError):
+                prog("  [guard] FULL refit diverged")
+                p_f = np.full(int(m_te.sum()), np.nan)
+            fit_s = time.perf_counter() - t0f
+            _dump(DUMP, "shared", seed, t, "FULL", 7, -1, y_te, p_f)
+            emit(row("shared", seed, t, "FULL", 7, -1, train_cells, n_lab, fit_s, np.nan,
+                     d2, l22, ep2, f_deg, metrics(y_te, p_f)))
+            prog(f"[FULL shared s{seed}] t={t} cfg={d2}/{l22} ep={ep2} "
+                 f"{'DEG' if f_deg else 'ok'} fit={fit_s:.0f}s")
     prog(f"DONE tag={tag}: {SUMMARY}")
 
 

@@ -1,0 +1,10 @@
+[device] cpu | threads=8
+[00:00:00] CS2 4922 rows / 8 cells; test cells ['CS2_21']; R=1; tag=probe
+[00:00:00] [resume] 8 summary rows present
+[00:08:02] [all13 s42] backbone [8, 4]/l2=0.0 ep=70 DEG (482s)
+[00:08:02] [L0 all13 s42] CS2_21 MAE=4.534 dump|dMAE|=0.0000
+[00:08:03] [all13 s42] t=CS2_21 path0 k=1 done
+[00:08:06] [all13 s42] t=CS2_21 path0 k=2 done
+[00:08:09] [all13 s42] t=CS2_21 path0 k=3 done
+[00:32:01] [FULL shared s42] t=CS2_21 cfg=[8, 4]/0.0001 ep=200 DEG fit=1432s
+[00:32:01] DONE tag=probe: C:\Master Degree\Thesis\Autoencoder\round7_stage2\phase7_summary_probe.csv
