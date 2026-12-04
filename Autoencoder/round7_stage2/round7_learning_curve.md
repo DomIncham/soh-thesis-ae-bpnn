@@ -1,68 +1,90 @@
-# Round 7 (Stage 2) - Target-Data-Efficient Transfer Learning: Learning-Curve Report
+# Round 7 (Stage 2): Learning Curve Report
 
-- Advisor sources: `Round 7 Advisor Comment.txt` (2026-11-17) + roadmap PDF STAGE 2;
-  transcribed as R7-C2/R7-C5 in `advisor_directives.md`.
-- Work plan: `round7_stage2_work_plan.md` (PAEV, approved by Dom 2026-11-17; decision A at P7-2).
-- Script: `phase7_learning_curve.py`; run log: `full_run.log`; loop check: `phase7_verify.py`
-  (ALL PASS 2026-12-04, commit `449ca74`); analysis: `phase7_analysis.py`.
+Dear Prof. Luo,
 
-## 1. Protocol (fixed; the only changing factor is the amount of target-domain data)
+This report answers your question from the Round 6B review: how much labeled target-domain
+data does the model need? I kept the model, the feature set, and the validation protocol
+fixed. I changed one factor: the number of labeled target cells (0, 1, 2, 3, and all 7).
 
-- Feature set: Clean-5T `{dis_V_slope, cc_dur, cv_dur, cv_I_slope, ic_peak_V}`; BPNN cfg grid and
-  5 seeds identical to Round 5/6; pools room/all13 (NASA source); 8 CALCE cells as the target domain.
-- Arms per (pool, seed, held-out test cell): L0 zero-shot (frozen NASA backbone); FT-k = warm
-  fine-tuning (30 epochs, frozen source normalisation) on k labeled target cells (k = 1, 2, 3),
-  3 random subset paths per test cell (multi-split, R = 3); FULL = from-scratch supervised training
-  on the 7 non-test cells with the phase5 within-arm selection protocol (reference upper bound).
-- Held-out rule: test-cell rows never enter adaptation, selection, or calibration (loop-checked,
-  0 violations). Calibration-only (y = a*yhat + b on the same k labeled cells, 0 NN fits) is
-  carried as a labeled reference arm per the roadmap PDF; FT is the primary strategy per the
-  advisor letter of 2026-11-17.
-- Run count: 1,560 runs = 80 L0 + 3 x 240 FT + 3 x 240 CAL + 40 FULL. Statistics are run-level;
-  runs are repeated combinations of pools, seeds, and cells, NOT independent batteries (R7-C5).
-- Data units: 4,922 unique battery cycles; 959,790 prediction instances across dumps.
+Work plan: https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/round7_stage2_work_plan.md
 
-## 2. Learning curve (MAE %SOH; mean and median reported; run-level)
+## 1. How I ran the test
 
-| Arm | Labels used | Weights updated | MAE mean | MAE median | RMSE mean | RMSE median | R2 mean | R2 median | MAE reduction vs matched L0 (median) | Gap closed toward FULL (median) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| L0 | 0 cells | no | 24.640 | 20.988 | 25.546 | 21.323 | -48.760 | -28.281 | (reference) | (reference) |
-| FT-1 | 1 cell | yes | 13.949 | 10.221 | 14.966 | 11.722 | -21.464 | -6.262 | 41.7% | 50.5% |
-| FT-2 | 2 cells | yes | 6.380 | 3.911 | 7.502 | 4.956 | -7.248 | -0.156 | 76.6% | 90.1% |
-| FT-3 | 3 cells | yes | 4.378 | 3.180 | 5.518 | 4.055 | -4.868 | 0.256 | 81.4% | 95.7% |
-| FULL | 7 cells (all non-test) | yes (trained from scratch) | 2.674 | 2.538 | 3.253 | 2.972 | 0.208 | 0.581 | (upper bound) | (upper bound) |
+- Target data: 8 CALCE cells, 4,922 cycles. Source data: NASA (pools "room" and "all13").
+- Arms:
+  - 0 cells: zero-shot transfer (frozen NASA model, no target labels).
+  - 1, 2, 3 cells: warm fine-tuning, 30 epochs, source normalisation frozen. This is the
+    method you selected after the Round 6B review.
+  - 7 cells: training from scratch on the 7 cells that are not the test cell. This is the
+    reference upper bound.
+  - output calibration (y = a*yhat + b on the same labeled cells, no weight change): kept as
+    a reference at every level, per the roadmap document.
+- For each test cell I drew 3 random subsets of the other 7 cells (multi-split), so the
+  result does not rest on one convenient calibration cell.
+- The test cell never enters fitting, selection, or calibration. A loop check over all
+  1,560 runs found 0 violations of this rule.
+- FULL training uses CALCE data alone, so it does not depend on the source pool. I computed
+  it once per (seed, test cell) and used the same value for both pools.
+- Total: 1,560 runs = 80 zero-shot + 3 x 240 fine-tuning + 3 x 240 calibration + 40 FULL.
+  Units: 4,922 unique cycles; 959,790 prediction rows across the dumps.
 
-Figure: `phase7_fig_learning_curve.png` (median curve + per-cell spaghetti + recovery panel).
+Script: https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_learning_curve.py
 
-## 3. Effect size and consistency (R7-C5 rule; run-level, n = 240 per level)
+## 2. Learning curve (MAE, %SOH)
 
-| Arm | Median delta MAE vs L0 | Improved vs L0 | Cells improved | Seeds improved | Median delta MAE vs FULL | Runs beating FULL |
+| Level | Labels used | Weights updated | MAE mean | MAE median | MAE reduction vs zero-shot (median) | Gap closed toward FULL (median) |
 |---|---|---|---|---|---|---|
-| FT-1 | -9.057 | 224/240 | 8/8 | 5/5 | +6.792 | 10/240 |
-| FT-2 | -13.089 | 221/240 | 8/8 | 5/5 | +1.394 | 19/240 |
-| FT-3 | -13.736 | 224/240 | 8/8 | 5/5 | +0.727 | 33/240 |
+| 0 (zero-shot) | 0 cells | no | 24.640 | 20.988 | (reference) | (reference) |
+| 1 | 1 cell | yes | 13.949 | 10.221 | 41.7% | 50.5% |
+| 2 | 2 cells | yes | 6.380 | 3.911 | 76.6% | 90.1% |
+| 3 | 3 cells | yes | 4.378 | 3.180 | 81.4% | 95.7% |
+| FULL | 7 cells | yes (from scratch) | 2.674 | 2.538 | (upper bound) | (upper bound) |
 
-The improvement over zero-shot is large in magnitude and consistent across all 8 test cells and
-all 5 seeds at every level. Warm fine-tuning rarely beats full target-domain retraining
-(10-33 of 240 runs), which is the expected order of things: FULL is the reference upper bound.
+RMSE and R2 for the same runs: L0 25.546 / -28.281 (mean); FT-2 7.502 / -7.248; FT-3 5.518 /
+-4.868; FULL 3.253 / 0.208. Mean and median are both given because some folds are unstable.
 
-## 4. Answer to the target-data question
+Learning-curve figure: https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_fig_learning_curve.png
 
-- At the run-median level, 2 labeled target cells (FT-2) close 90.1% of the gap toward full
-  target-domain retraining and 3 cells close 95.7%. The advisor's 80-90% band is reached at
-  level 2 by the median statistic.
-- This median statement is NOT uniform across cells. Per-cell median gap closed toward FULL:
-  FT-2: CS2_33 89.7, CS2_34 90.2, CS2_35 94.2, CS2_36 96.1, CS2_37 91.1, CS2_38 93.2,
-  CS2_8 64.1, CS2_21 36.0. FT-3 lifts CS2_8 to 81.5 and CS2_21 to 46.8. The two hard cells
-  (CS2_21, CS2_8) are the same cells with the smallest zero-shot support overlap documented in
-  Round 6; their remaining gap is a data-support limitation, not a protocol artifact.
-- Decision point (roadmap STAGE 2): the best balance of target-data demand, stability, and
-  accuracy is warm fine-tuning with 2-3 labeled target cells. FT-2 already sits in the 80-90%
-  band on 6 of 8 cells; FT-3 is the safer choice if the deployed fleet contains cells like
-  CS2_21 or CS2_8. Zero cells is not viable (L0 median MAE 20.988), and full retraining of every
-  cell is unnecessary on this pool.
+## 3. Effect size and consistency (primary evidence)
 
-## 5. Calibration reference (roadmap PDF bullet; 0 NN fits; FT remains the primary method)
+You asked me to report effect size and agreement across cells and seeds, and to read the
+p-value as paired evidence from repeated combinations. The table below follows that rule.
+
+| Level | Median paired MAE change vs zero-shot | Runs better than zero-shot | Cells | Seeds | Median paired MAE change vs FULL | Runs better than FULL |
+|---|---|---|---|---|---|---|
+| 1 | -9.057 | 224 of 240 | 8 of 8 | 5 of 5 | +6.792 | 10 of 240 |
+| 2 | -13.089 | 221 of 240 | 8 of 8 | 5 of 5 | +1.394 | 19 of 240 |
+| 3 | -13.736 | 224 of 240 | 8 of 8 | 5 of 5 | +0.727 | 33 of 240 |
+
+- With 2 labeled cells the median error drops by 13.089 %SOH against zero-shot, and all
+  8 test cells and all 5 seeds agree in direction. The result does not rest on one cell.
+- Wilcoxon signed-rank, paired at run level: level 1 p = 6.5e-38, level 2 p = 1.3e-38,
+  level 3 p = 3.2e-39. I report these as support for the direction counts above, not as
+  evidence from independent batteries.
+
+## 4. Per-cell detail and the two hard cells
+
+Median gap closed toward FULL, per test cell:
+
+- 2 cells: CS2_33 89.7, CS2_34 90.2, CS2_35 94.2, CS2_36 96.1, CS2_37 91.1, CS2_38 93.2,
+  CS2_8 64.1, CS2_21 36.0 (percent).
+- 3 cells: CS2_8 rises to 81.5 and CS2_21 to 46.8.
+
+CS2_21 and CS2_8 stay behind. These are the same two cells with the smallest zero-shot
+feature-support overlap recorded in Round 6. With 3 labeled cells, CS2_8 reaches the
+80 to 90 percent band; CS2_21 does not. I read this as a data-support limit, not a
+protocol error.
+
+## 5. Answer to the target-data question
+
+- 2 labeled target cells close 90.1 percent of the gap between zero-shot and full training
+  (median). This is inside your 80 to 90 percent band. 3 cells close 95.7 percent.
+- Decision point: warm fine-tuning with 2 to 3 labeled cells. 2 cells give the best
+  balance of data cost and accuracy on 6 of 8 cells; 3 cells are the safer choice when the
+  set contains cells like CS2_21 or CS2_8. Zero-shot is not viable (median MAE 20.988), and
+  full retraining of every cell is not needed.
+
+## 6. Calibration reference (no weight change)
 
 | Arm | Runs | MAE median | MAE mean | Degenerate rate |
 |---|---|---|---|---|
@@ -70,24 +92,61 @@ all 5 seeds at every level. Warm fine-tuning rarely beats full target-domain ret
 | CAL-2 | 240 | 4.329 | 9.699 | 29.2% |
 | CAL-3 | 240 | 3.963 | 9.040 | 19.2% |
 
-Calibration-only improves as labeled cells increase and degeneracy falls, but it stays at or
-behind the warm-FT arm at every level (FT-2 median 3.911 vs CAL-2 4.329; FT-3 3.180 vs CAL-3
-3.963) and its degenerate rate remains high at 1 cell. This replicates the Round 6B verdict:
-warm fine-tuning carries the gain.
+Calibration gets better with more cells, but warm fine-tuning stays ahead at every level
+(2 cells: 3.911 vs 4.329; 3 cells: 3.180 vs 3.963) and has no degenerate runs, while
+60.8 percent of 1-cell calibrations are degenerate and fall back to the zero-shot line.
+This matches the Round 6B result with the fixed strategy.
 
-## 6. Disclosures
+## 7. Data cost
 
-- FULL is pool-invariant by construction (trained only on CALCE data; no NASA input enters its
-  selection or fitting), so it is computed once per (seed, test cell) with pool = "shared" and
-  joined to both pools at analysis time (decision A, P7-2 2026-11-17).
-- Backbone reproduction: the in-script L0 predictions match the Round 6 dump at max
-  |yhat diff| = 0.0000 over all 49,220 rows (tolerance 0.0219-0.05; a probe run measured 0.0027,
-  attributable to CPU multithread float non-determinism, within the disclosed tolerance).
-- Backbone selection degeneracy (sel_degenerate) affects 80.5% of runs (1,256/1,560; FULL 100%),
-  the same phenomenon recorded in Rounds 5/6; per the standing rule it is disclosed, not filtered.
-- Warm-FT diverged runs: 0 of 720. CAL degenerate runs fall back to identity (a = 1, b = 0) and
-  then equal L0 exactly (loop-checked, 0 violations).
-- Statistics are run-level on repeated combinations (R7-C5): direction counts and median paired
-  deltas are the primary evidence; no p-value is sold as evidence from independent batteries.
-- All fitting is free of test-cell rows (asserted in-script and loop-checked); the validation
-  protocol, feature set, and model are identical across levels.
+| Level | Labeled cells | Labeled cycles (per run, median) | Fit time (total) |
+|---|---|---|---|
+| 1 | 1 | 468 | 0.04 h |
+| 2 | 2 | 945 | 0.09 h |
+| 3 | 3 | 1,422 | 0.24 h |
+| FULL | 7 | 4,186 to 4,454 | 7.97 h |
+
+## 8. Checks I ran
+
+- Loop check over the full run (6 checks): run structure, metric recompute from the
+  per-cycle dump (0 of 1,560 rows differ), row-set parity with the Round 6 dump (80 of 80
+  groups), held-out rule (0 violations), degenerate-calibration fallback equals zero-shot
+  line (262 of 262 cases), and backbone reproduction: the zero-shot predictions match the
+  Round 6 dump with a max difference of 0.0000 over all 49,220 rows. One earlier probe run
+  showed a difference of 0.0027 %SOH from CPU float noise; this is inside the 0.0219
+  tolerance stated in Round 6B.
+- Report verifier: every number in this report was re-derived from the result CSVs and
+  asserted. Status: PASS.
+- Backbone selection degeneracy (a flag carried since Round 5) affects 1,256 of 1,560 runs
+  (80.5 percent). Per our standing rule I disclose it here instead of filtering it.
+
+Check scripts: https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_verify.py
+and https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_report_verify.py
+
+## 9. Files on GitHub (branch main, commit bcb79c0)
+
+| File | Link |
+|---|---|
+| This report | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/main/Autoencoder/round7_stage2/round7_learning_curve.md |
+| Learning-curve table | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_learning_curve_table.csv |
+| Effect size and consistency table | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_consistency.csv |
+| Calibration reference table | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_cal_reference.csv |
+| Run summary (1,560 runs) | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_summary_full.csv |
+| Per-cycle predictions | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_preds_dump_full.csv |
+| Run log | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/full_run.log |
+| Experiment script | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_learning_curve.py |
+| Analysis script | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_analysis.py |
+| Loop-check script | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_verify.py |
+| Report verifier | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/phase7_report_verify.py |
+| Work plan | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/bcb79c0/Autoencoder/round7_stage2/round7_stage2_work_plan.md |
+| Round 7 record | https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/main/advisor_rounds/round_07_record.md |
+
+## 10. Next step
+
+If you agree with this result, I will plan Stage 3 (Round 8, the frequency-domain branch)
+under the same validation rules, starting with simple representations (raw EIS, PCA-reduced
+EIS, compact impedance features). A negative result there is acceptable and will be
+reported as it is.
+
+Best regards,
+Dom
