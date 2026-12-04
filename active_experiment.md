@@ -33,11 +33,12 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 - Current advisor round: Round 7 (Stage 2 of the R7-C2 roadmap) — advisor review of Round 6B received 2026-11-17 (`Round 7 Advisor Comment.txt`), transcribed as R7-C5 in `advisor_directives.md`
 - Round 6/6B status: COMPLETE — advisor agreed warm fine-tuning alone is the primary adaptation method (calibration dropped; no consistent benefit on top of FT, and calibration-only unstable/degenerate)
-- Current work phase: Stage 2 planning — PAEV work plan drafted (`Autoencoder/round7_stage2/round7_stage2_work_plan.md`; Round 7 artifacts live in the new `Autoencoder/round7_stage2/` folder); NO experiment executed yet (PAEV approval gate)
-- Current objective: Dom approves the Stage-2 plan → P7-1 script + smoke → P7-2 cost checkpoint → full run → learning-curve report
-- Current blocker: PAEV approval pending (Dom); also Dom's open question whether "full target-domain training" (7 non-test cells, test cell held out) matches the advisor's intent before running
+- Current work phase: Stage 2 EXECUTED and REPORTED (2026-12-04) — P7-1…P7-5 complete; report `Autoencoder/round7_stage2/round7_learning_curve.md` (report verifier ALL PASS); awaiting Dom's Antigravity PDF conversion and advisor submission
+- Current objective: advisor review of the Round 7 learning-curve report; on PASS, Stage 3 (Round 8 frequency-domain) planning may start
+- Current blocker: none on our side — Dom converts the report to PDF in Antigravity (check the learning-curve figure renders) and sends it
+- Key result: 2 labeled target cells close 90.1% of the zero-shot→FULL gap (median), 3 cells 95.7%; FT beats calibration at every level; conclusion consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
 - New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as repeated-combination evidence
-- Roadmap position: Stage 2 Round 7 (target-data-efficiency learning curve) → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
+- Roadmap position: Stage 3 Round 8 frequency-domain (awaiting Round 7 review) → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
 - Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
 - Thesis drafting: still out of scope until the advisor answers the title question
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
@@ -48,31 +49,30 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 6B review processed + Stage 2 planned, 2026-11-17)
+### Completed (Round 7 Stage 2 executed + reported, 2026-12-04)
 
-- Read `Round 7 Advisor Comment.txt` (received 2026-11-17, unmodified): advisor PASS on Round 6B — comparison clear; warm fine-tuning alone adopted as the primary adaptation method; Round 6 COMPLETE; Stage 2 go-ahead granted; new reporting rule (effect size + consistency over p-value-as-80-independent-samples).
-- Transcribed as R7-C5 into `advisor_directives.md` (verbatim-faithful; source file untouched); Round 7 header status updated (Stage 2 UNLOCKED, Round 6 COMPLETE).
-- Stage-2 PAEV plan drafted: `Autoencoder/round3_phase1/round7_stage2_work_plan.md` — 5 levels (L0 zero-shot from the existing dump / FT-1/2/3 warm FT on nested path prefixes of the 7 non-test cells / FULL supervised from-scratch reference), R=3 subset paths × 8 test cells × 2 pools × 5 seeds ≈ 720 FT runs + 80 FULL runs (cost = smoke-measured × fits; fallback R=2 if >16 h CPU); held-out test cell excluded from all fitting and selection (asserted); effect-size-first statistics per R7-C5.
-- Pipeline facts verified for the plan: FT-only arm = `phase5_cs2_adapt2_c5t_full.csv` (80 runs, pools room/all13, 5 seeds, cfg [8,4]/l2=0.0001, 30-epoch warm_fit, NASA normalisation frozen); L0 per-cycle dump `phase6_preds_transfer_full.csv` (49,220 rows) gives level-0 metrics with zero compute.
+- Full run (P7-3): 1,560 runs = 80 L0 + 720 FT + 720 CAL + 40 FULL (decision A: FULL pool-shared, computed once per (seed, test cell) with pool="shared" — pool-invariant by construction, disclosed). Loop check `phase7_verify.py` ALL PASS: independent recompute 0/1,560 mismatches, row-set parity vs Round 6 dump 80/80, held-out integrity 0 violations, degenerate CAL fallback == L0 exact 262/262, L0 vs Round 6 dump max |yhat diff| = 0.0000 (all 49,220 rows).
+- Analysis + report (P7-4): `round7_learning_curve.md` + `phase7_analysis.py` + figure; report verifier `phase7_report_verify.py` ALL PASS. Key numbers: L0 median MAE 20.988 → FT-1 10.221 (50.5% gap closed) → FT-2 3.911 (**90.1%**) → FT-3 3.180 (95.7%) → FULL 2.538; effect size −9.1/−13.1/−13.7 %SOH median ΔMAE, improved 221–224/240 runs, 8/8 cells, 5/5 seeds; CAL reference: CAL-1 degenerate 60.8% → 0% recovery, FT dominates CAL at every level (replicates 6B verdict).
+- Bugs caught and fixed during verification: per-row dump lacked an `arm` column (FT/CAL rows indistinguishable — fixed, re-run, re-verified); report verifier had 959,780 vs actual 959,790 prediction instances (fixed); report's FULL "weights updated = no" corrected to "yes (trained from scratch)"; an external broken refactor of the FULL-shared loop (IndentationError + undefined vars) was completed and verified.
+- Cost measured: FT 0.37 h total, FULL 7.97 h (40 runs × 699–1,459 s), backbones ~1.9 h → ≈10.2 h CPU.
 
 ### Unresolved
 
-- Dom: approve the Stage-2 PAEV plan (and optionally confirm the "full target-domain training = 7 non-test cells" interpretation with the advisor before the full run).
-- Then: P7-1 script + smoke → P7-2 cost checkpoint → P7-3 full run → P7-4 report.
-- Round 6B report PDF conversion was superseded: advisor already reviewed the sent report (PASS 2026-11-17).
+- Dom: convert `round7_learning_curve.md` to PDF in Antigravity (learning-curve figure must render) and send to the advisor; on PASS, Round 7 closes and Stage 3 (Round 8) planning starts.
+- active_experiment.md §5 headline numbers refresh still pending from earlier pruning note.
 
 ### Files changed (this session)
 
-- `advisor_directives.md` (R7-C5 + Round 7 status header), `Autoencoder/round3_phase1/round7_stage2_work_plan.md` (new), `active_experiment.md` (§1–2).
+- `Autoencoder/round7_stage2/`: `phase7_learning_curve.py`, `phase7_analysis.py`, `phase7_verify.py`, `phase7_report_verify.py`, `round7_learning_curve.md`, `round7_stage2_work_plan.md`, summary/dump CSVs (smoke, probe, full), `phase7_fig_learning_curve.png`; `advisor_rounds/round_07_record.md`; `active_experiment.md` §1–2.
 
 ### Verification
 
-- Advisor comment read from the original file (30 lines, mtime 2026-11-17 17:32); transcription checked line-by-line against it; original not modified.
-- Plan grounded in source files read this session: `phase4_cs2_adapt2.py`, `phase5_cs2_clean5t.py` (arm structure, warm_fit, selection), `phase5_cs2_adapt2_c5t_full.csv` (80-run schema), `round_06b_record.md`, 6B work plan (format).
+- `phase7_verify.py` (P7-3 loop check) 6/6 ALL PASS; `phase7_report_verify.py` (report vs source CSVs + grep checklist) ALL PASS.
+- Commits this session: 5cabf74 → 6544498 → e9a9fd9 → 2cc9a1e → 2cb8ea3 → 660a517 → 449ca74 → d460789, all pushed to main.
 
 ### First action (next session)
 
-- If Dom approves the PAEV plan: execute P7-1 (`phase7_learning_curve.py` + smoke, 1 pool × 2 seeds × 1 test cell × R=1 × all levels; measure per-fit time; verify asserts) and stop at the P7-2 cost checkpoint. If Dom wants advisor confirmation of the FULL-reference interpretation first: draft that one-paragraph question for the advisor email instead.
+- If the advisor's Round 7 review has arrived: transcribe it (one read of the new comment file), close Round 7, draft the Stage 3 (Round 8 frequency-domain) PAEV plan under R7-C2 Stage 3 rules (simple interpretable representations first; same validation discipline; negative result acceptable). If not arrived: low-risk maintenance only (e.g., the §5 headline-number refresh).
 
 ## 4. Where we are
 
