@@ -1,0 +1,6 @@
+arm,level,n_runs,weights_updated,labels_used,MAE_mean,MAE_median,RMSE_mean,RMSE_median,R2_mean,R2_median,rec_vs_L0_med,rec_of_FULL_med,fallback_rate
+L0,0,80,no,0 cells,24.64,20.988,25.546,21.323,-48.76,-28.281,,,0.0
+FT-1,1,240,yes,1 cell,13.949,10.221,14.966,11.722,-21.464,-6.262,41.7,50.5,0.0
+FT-2,2,240,yes,2 cells,6.38,3.911,7.502,4.956,-7.248,-0.156,76.6,90.1,0.0
+FT-3,3,240,yes,3 cells,4.378,3.18,5.518,4.055,-4.868,0.256,81.4,95.7,0.0
+FULL,7,40,no,7 cells (all non-test),2.674,2.538,3.253,2.972,0.208,0.581,,,0.0

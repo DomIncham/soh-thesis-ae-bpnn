@@ -1,0 +1,4 @@
+arm,n,med_d_vs_L0,mean_d_vs_L0,improved_vs_L0,cells_improved_vs_L0,seeds_improved_vs_L0,med_d_vs_FULL,improved_vs_FULL
+FT-1,240,-9.057,-10.691,224/240,8/8,5/5,6.792,10/240
+FT-2,240,-13.089,-18.259,221/240,8/8,5/5,1.394,19/240
+FT-3,240,-13.736,-20.261,224/240,8/8,5/5,0.727,33/240
