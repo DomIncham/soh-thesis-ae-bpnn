@@ -7,6 +7,11 @@
 #             prefix (k = 1, 2, 3 cells) of a random permutation of the 7 non-test cells.
 #   CAL-1/2/3: least-squares y = a*yhat + b fitted on the SAME k labeled cells' L0 predictions
 #             (0 NN fits); degenerate (slope <= 0 or |slope-1| >= 1, 6B criterion) -> identity fallback.
+#   SCRATCH-1/2/3: random-init counterpart of FT-k (R7-C6.1) — SAME subsets, test cells, seeds,
+#             paths; cfg (dims/l2/epochs) from the FULL arm's rotated-val-battery selection over
+#             the 7 non-test cells (no test-cell leakage, pool-invariant); scaler + y
+#             normalisation fitted on the k labeled cells only; identical Adam loop to warm_fit
+#             but WITHOUT loading NASA weights.
 #   FULL    : from-scratch supervised reference — rotated single-val-battery selection over the
 #             7 non-test cells (identical to the phase5 `within` arm), refit on all 7, test on t.
 # Held-out rule (asserted): test cell t's rows NEVER enter any fit, selection, calibration input.
@@ -87,6 +92,29 @@ def warm_fit(bp0, dims, l2, Xfit, yfit, mu, sd, seed, epochs, lr=1e-4):
     return bp
 
 
+def scratch_fit(dims, l2, Xfit, yfit, mu, sd, seed, epochs, lr=1e-4):
+    """Random-init counterpart of warm_fit: identical loop, no NASA weights loaded (R7-C6.1)."""
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    bp = rc.BPNN([Xfit.shape[1]] + dims, l2).to(rc.DEVICE)
+    opt = torch.optim.Adam(bp.parameters(), lr=lr, weight_decay=l2)
+    loader = torch.utils.data.DataLoader(
+        torch.utils.data.TensorDataset(
+            torch.tensor(np.asarray(Xfit), dtype=torch.float32, device=rc.DEVICE),
+            torch.tensor(np.asarray((yfit - mu) / sd), dtype=torch.float32, device=rc.DEVICE)),
+        batch_size=32, shuffle=True)
+    bp.train()
+    for _ in range(int(epochs)):
+        for zb, tb in loader:
+            opt.zero_grad()
+            loss = torch.nn.functional.mse_loss(bp(zb), tb)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(bp.parameters(), 1.0)
+            opt.step()
+    bp.eval()
+    return bp
+
+
 def select_ep(dims, l2, Xf, yf, Xv, yv, seed, bp_max, pat):
     mu, sd = yf.mean(), yf.std()
     try:
@@ -134,6 +162,41 @@ def backbone(nasa, pool, seed, bp_max, pat):
     return bp_rf, sc2, mu2, sd2, dims, l2, ep, sel_degenerate
 
 
+FULL_CFG = {}
+
+
+def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
+    """(dims, l2, epochs, degenerate) from the FULL arm's rotated-val-battery selection over the
+    7 non-test cells. Identical procedure to the phase7 FULL reference; excludes the test cell.
+    Cached per (seed, t): used by both the SCRATCH arms (R7-C6.1) and the FULL reference."""
+    key = (seed, t)
+    if key in FULL_CFG:
+        return FULL_CFG[key]
+    train_cells = [c for c in cells if c != t]
+    pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
+    cands = []
+    for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
+        vs, eps = [], []
+        for v_i in pool_bids:
+            m_sel = np.isin(bc, [b for b in pool_bids if b != v_i])
+            m_va = bc == v_i
+            res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va], seed, bp_max, pat)
+            if res is None:
+                continue
+            vs.append(res[0]); eps.append(res[1])
+        if vs:
+            cands.append((float(np.mean(vs)), d2, l22, int(round(np.mean(eps))), min(eps)))
+    ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
+    f_deg = len(ok2) < len(cands)
+    if not ok2:
+        _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
+        ep2 = rc.RETRAIN_EP
+    else:
+        _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
+    FULL_CFG[key] = (d2, l22, ep2, f_deg)
+    return FULL_CFG[key]
+
+
 def cal_ab(y_lab, yhat_lab):
     """Least-squares y = a*yhat + b on the labeled cells' L0 predictions (6B criterion)."""
     A = np.vstack([yhat_lab, np.ones_like(yhat_lab)]).T
@@ -167,11 +230,21 @@ def main():
     ap.add_argument("--probe", action="store_true",
                     help="full budget (bp_max=300), seed 42 only, 1 test cell, R=1 "
                          "— P7-2 cost measurement of backbone + FT + FULL at the true budget")
+    ap.add_argument("--probe-scratch", action="store_true",
+                    help="full budget, seed 42 only, 1 test cell, R=1, SCRATCH arms only "
+                         "— R7-C6.1 cost measurement: FULL-cfg selection + scratch fits k=1/2/3")
     ap.add_argument("--pool", default="room", help="probe only: source pool to measure")
     ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
     rc.set_device(a.device)
-    if a.probe:
+    if a.probe_scratch:
+        tag = "scratch_probe"
+        seeds = [42]
+        pools_list = [a.pool]
+        bp_max, pat = (300, 20)
+        r_paths = 1
+        test_cells_override = True
+    elif a.probe:
         tag = "probe"
         seeds = [42]
         pools_list = [a.pool]
@@ -189,9 +262,11 @@ def main():
     global SUMMARY, DUMP
     SUMMARY = HERE / f"phase7_summary_{tag}.csv"
     DUMP = HERE / f"phase7_preds_dump_{tag}.csv"
+    SCR_ONLY = a.probe_scratch
     cells = sorted(set(cs2.battery))
-    test_cells = cells[:1] if (a.smoke or a.probe) else cells
+    test_cells = cells[:1] if (a.smoke or a.probe or a.probe_scratch) else cells
     Xc, yc = cs2[FEATS].values, cs2.soh.values
+    bc = cs2.bid.values
     cellmask = {c: cs2.battery.values == c for c in cells}
     l0dump = pd.read_csv(L0_DUMP)
     prog(f"CS2 {len(cs2)} rows / {len(cells)} cells; test cells {test_cells}; R={r_paths}; tag={tag}")
@@ -208,18 +283,21 @@ def main():
 
     for pool in pools_list:
         for seed in seeds:
-            t0 = time.perf_counter()
-            bp_rf, sc_n, mu_n, sd_n, dims, l2, ep, sel_deg = backbone(nasa, pool, seed, bp_max, pat)
-            prog(f"[{pool} s{seed}] backbone {dims}/l2={l2} ep={ep} "
-                 f"{'DEG' if sel_deg else 'ok'} ({time.perf_counter()-t0:.0f}s)")
-            if bp_rf is None:
-                continue
+            bp_rf = sc_n = mu_n = sd_n = None
+            dims, l2, ep, sel_deg = None, None, 0, False
+            if not SCR_ONLY:
+                t0 = time.perf_counter()
+                bp_rf, sc_n, mu_n, sd_n, dims, l2, ep, sel_deg = backbone(nasa, pool, seed, bp_max, pat)
+                prog(f"[{pool} s{seed}] backbone {dims}/l2={l2} ep={ep} "
+                     f"{'DEG' if sel_deg else 'ok'} ({time.perf_counter()-t0:.0f}s)")
+                if bp_rf is None:
+                    continue
             for t in test_cells:
                 m_te = cellmask[t]
                 y_te = yc[m_te]
                 key0 = (pool, seed, t, "L0", 0, -1)
                 # L0 zero-shot (in-script backbone) + cross-check vs Round 6 dump
-                if key0 not in done:
+                if key0 not in done and not SCR_ONLY:
                     t1 = time.perf_counter()
                     p0 = rc.predict(bp_rf, sc_n.transform(Xc[m_te]), mu_n, sd_n)
                     inf_s = time.perf_counter() - t1
@@ -241,13 +319,40 @@ def main():
                 train_cells = [c for c in cells if c != t]
                 rng = np.random.RandomState(seed * 100 + cells.index(t))
                 l0_by_cell = {}
-                for c in train_cells:
-                    mc = cellmask[c]
-                    l0_by_cell[c] = rc.predict(bp_rf, sc_n.transform(Xc[mc]), mu_n, sd_n)
+                if not SCR_ONLY:
+                    for c in train_cells:
+                        mc = cellmask[c]
+                        l0_by_cell[c] = rc.predict(bp_rf, sc_n.transform(Xc[mc]), mu_n, sd_n)
                 for pid in range(r_paths):
                     perm = list(rng.permutation(train_cells))
                     for k in (1, 2, 3):
                         subset = perm[:k]
+                        if SCR_ONLY:
+                            # R7-C6.1 scratch arm: cfg from the FULL selection (no test leakage)
+                            keysc = (pool, seed, t, f"SCRATCH-{k}", k, pid)
+                            if keysc not in done:
+                                m_a = np.logical_or.reduce([cellmask[c] for c in subset])
+                                d2, l22, ep2, f_deg = full_cfg(cs2, cells, seed, t, Xc, yc, bc,
+                                                               bp_max, pat)
+                                t1 = time.perf_counter()
+                                try:
+                                    sc_s = MinMaxScaler().fit(Xc[m_a])
+                                    mu_s, sd_s = yc[m_a].mean(), yc[m_a].std()
+                                    bp = scratch_fit(d2, l22, sc_s.transform(Xc[m_a]), yc[m_a],
+                                                     mu_s, sd_s, seed, ep2)
+                                    p = rc.predict(bp, sc_s.transform(Xc[m_te]), mu_s, sd_s)
+                                    fit_s = time.perf_counter() - t1
+                                except (TypeError, RuntimeError):
+                                    prog("  [guard] scratch diverged")
+                                    p = np.full(int(m_te.sum()), np.nan)
+                                    fit_s = time.perf_counter() - t1
+                                _dump(DUMP, pool, seed, t, f"SCRATCH-{k}", k, pid, y_te, p)
+                                emit(row(pool, seed, t, f"SCRATCH-{k}", k, pid, subset,
+                                         int(m_a.sum()), fit_s, np.nan, d2, l22, ep2, f_deg,
+                                         metrics(y_te, p)))
+                                prog(f"[SCRATCH {pool} s{seed}] t={t} path{pid} k={k} "
+                                     f"cfg={d2}/{l22} ep={ep2} fit={fit_s:.0f}s")
+                            continue
                         keyft = (pool, seed, t, f"FT-{k}", k, pid)
                         if keyft not in done:
                             m_a = np.logical_or.reduce([cellmask[c] for c in subset])
@@ -282,6 +387,9 @@ def main():
     # and stored with pool="shared" (decision A, P7-2 2026-11-17; disclosed in the report).
     # NOTE: an external edit had started this refactor with broken indentation/undefined
     # variables; completed and verified here (2026-11-17).
+    if SCR_ONLY:
+        prog("SCR_ONLY probe: skipping FULL reference fits")
+        return
     bc = cs2.bid.values
     for seed in seeds:
         for t in test_cells:
@@ -291,29 +399,9 @@ def main():
             train_cells = [c for c in cells if c != t]
             m_te = cellmask[t]
             y_te = yc[m_te]
-            pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
-            cands = []
             t0f = time.perf_counter()
-            for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
-                vs, eps = [], []
-                for v_i in pool_bids:
-                    m_sel = np.isin(bc, [b for b in pool_bids if b != v_i])
-                    m_va = bc == v_i
-                    res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va],
-                                    seed, bp_max, pat)
-                    if res is None:
-                        continue
-                    vs.append(res[0]); eps.append(res[1])
-                if vs:
-                    cands.append((float(np.mean(vs)), d2, l22,
-                                  int(round(np.mean(eps))), min(eps)))
-            ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
-            f_deg = len(ok2) < len(cands)
-            if not ok2:
-                _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
-                ep2 = rc.RETRAIN_EP
-            else:
-                _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
+            d2, l22, ep2, f_deg = full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat)
+            sel_s = time.perf_counter() - t0f
             m_fit = np.isin(cs2.battery.values, train_cells)
             n_lab = int(m_fit.sum())
             sc_f = MinMaxScaler().fit(Xc[m_fit])
