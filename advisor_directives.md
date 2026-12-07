@@ -476,8 +476,33 @@ awaiting submission and advisor review before Stage 2).
   factor is the amount of target-domain data (C5T feature set, cfg [8,4]/l2=0.0001, 30-epoch warm
   FT with frozen NASA normalisation, run-level statistics per R7-C3/C5).
 
-*Last updated: 2026-11-17 — R7-C5 appended (Round 6B verdict: COMPLETE; Stage 2 go-ahead;
-effect-size reporting rule; Round 7 target-data-efficiency spec).*
+### R7-C6: Round 7 review + Round 7B checks (Source: `Comment Prof/Round 7B Advisor Comment.txt`, received 2026-12-07)
+
+- **Verdict on Round 7:** results show substantial improvement, particularly at 2 and 3 labeled
+  target batteries; the learning curve is useful evidence of target-data efficiency. **Round 7
+  is NOT closed yet** — two additional checks are required first.
+- **R7-C6.1 Scratch baseline:** compare warm fine-tuning against training from scratch using the
+  SAME 1, 2, and 3 labeled target cells, identical test cells, and a comparable training and
+  model-selection budget. Purpose: determine whether NASA pretraining gives an actual advantage
+  over training directly on the same limited amount of CALCE data (the contribution of transfer
+  learning).
+- **R7-C6.2 Degradation-trend verification:** mean R2 values remain negative. Provide actual vs
+  predicted SOH curves for EACH held-out CALCE cell, plus per-cell MAE, RMSE, R2. Verify the
+  adapted model captures the degradation trend rather than predicting values close to the average
+  SOH. Pay particular attention to CS2_8 and CS2_21. Note: 2-3 labeled batteries do NOT mean a
+  small number of labeled cycles; for now the conclusion must focus on target-BATTERY data
+  efficiency only.
+- **R7-C6.3 Round 8 (after the two checks):** frequency-domain SOH branch with exactly three
+  simple EIS representations — raw EIS features, PCA-reduced EIS features, physically meaningful
+  impedance features. Objective: does frequency-domain information provide reliable SOH-related
+  information under unseen-battery evaluation? All preprocessing, scaling, PCA fitting, and
+  feature selection inside the appropriate training folds only; model selection and final refitting
+  use consistent preprocessing. Do NOT return to autoencoder optimisation or add complex neural
+  architectures; time-frequency fusion waits for Round 9.
+- Advisor's overall verdict: "the research is progressing in the right direction."
+
+*Last updated: 2026-12-07 — R7-C6 appended (Round 7 review: 2 checks before closure; Round 8
+gated behind them; AE/complex-architecture ban reiterated).*
 
 **Source verification (2026-11-13):** both originals read and checked against this section —
 `Comment Prof/Round 6B Advisor Comment.txt` (two letters: calibration closure + roadmap

@@ -1,10 +1,10 @@
 # Advisor Round 7 — Stage 2: Target-Data-Efficient Transfer Learning
 
 - **Received:** 2026-11-17 (`Comment Prof and Report/Comment Prof/Round 7 Advisor Comment.txt`,
-  30 lines, advisor review of the Round 6B closure report)
-- **Status:** EXECUTED and REPORTED (2026-12-04) — P7-1…P7-5 complete; report
-  `Autoencoder/round7_stage2/round7_learning_curve.md` (report verifier ALL PASS) awaiting
-  Dom's Antigravity PDF conversion and advisor submission
+  30 lines, Stage 2 go-ahead) — EXECUTED and REPORTED (2026-12-04): P7-1…P7-5 complete, report
+  `Autoencoder/round7_stage2/round7_learning_curve.md` (report verifier ALL PASS), submitted
+- **Review received 2026-12-07:** Round 7 NOT closed — two closure checks required (see
+  `round_07b_record.md` and `advisor_directives.md` §R7-C6); PAEV plan pending
 - **Round 6/6B verdict:** COMPLETE — advisor agrees warm fine-tuning alone is the primary
   adaptation method going forward (calibration-only unstable/degenerate; no consistent benefit on
   top of FT). Stage 2 go-ahead granted.

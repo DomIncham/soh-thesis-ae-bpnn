@@ -31,14 +31,14 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 > This section is mutable. Update it whenever the advisor round, work phase, objective, blocker, scope, or thesis-writing status changes.
 
-- Current advisor round: Round 7 (Stage 2 of the R7-C2 roadmap) — advisor review of Round 6B received 2026-11-17 (`Round 7 Advisor Comment.txt`), transcribed as R7-C5 in `advisor_directives.md`
-- Round 6/6B status: COMPLETE — advisor agreed warm fine-tuning alone is the primary adaptation method (calibration dropped; no consistent benefit on top of FT, and calibration-only unstable/degenerate)
-- Current work phase: Stage 2 EXECUTED and REPORTED (2026-12-04) — P7-1…P7-5 complete; report `Autoencoder/round7_stage2/round7_learning_curve.md` (report verifier ALL PASS); awaiting Dom's Antigravity PDF conversion and advisor submission
-- Current objective: advisor review of the Round 7 learning-curve report; on PASS, Stage 3 (Round 8 frequency-domain) planning may start
-- Current blocker: none on our side — Dom converts the report to PDF in Antigravity (check the learning-curve figure renders) and sends it
-- Key result: 2 labeled target cells close 90.1% of the zero-shot→FULL gap (median), 3 cells 95.7%; FT beats calibration at every level; conclusion consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
+- Current advisor round: Round 7B (closure checks for Round 7) — advisor review received 2026-12-07 (`Round 7B Advisor Comment.txt`), transcribed as R7-C6 in `advisor_directives.md`
+- Round 7 status: learning-curve report ACCEPTED in substance ("substantial improvement", "progressing in the right direction") but Round 7 NOT CLOSED — two checks required (R7-C6.1 scratch baseline; R7-C6.2 degradation-trend curves + per-cell metrics, focus CS2_8/CS2_21; conclusion phrased as target-BATTERY efficiency only)
+- Current work phase: Round 7B planning — PAEV plan for the two checks NOT yet drafted; no check executed
+- Current objective: draft + approve Round 7B PAEV plan → execute the two checks → report → advisor review → then Round 8 (Stage 3 frequency-domain, 3 EIS representations, fold-internal preprocessing, no AE return, fusion deferred to Round 9)
+- Current blocker: Round 7B PAEV plan not yet drafted
+- Key result of the accepted part: 2 labeled target cells close 90.1% of the zero-shot→FULL gap (median), 3 cells 95.7%; consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
 - New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as repeated-combination evidence
-- Roadmap position: Stage 3 Round 8 frequency-domain (awaiting Round 7 review) → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
+- Roadmap position: Round 7B closure checks → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
 - Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
 - Thesis drafting: still out of scope until the advisor answers the title question
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
@@ -49,30 +49,30 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 7 Stage 2 executed + reported, 2026-12-04)
+### Completed (Round 7B review processed, 2026-12-07)
 
-- Full run (P7-3): 1,560 runs = 80 L0 + 720 FT + 720 CAL + 40 FULL (decision A: FULL pool-shared, computed once per (seed, test cell) with pool="shared" — pool-invariant by construction, disclosed). Loop check `phase7_verify.py` ALL PASS: independent recompute 0/1,560 mismatches, row-set parity vs Round 6 dump 80/80, held-out integrity 0 violations, degenerate CAL fallback == L0 exact 262/262, L0 vs Round 6 dump max |yhat diff| = 0.0000 (all 49,220 rows).
-- Analysis + report (P7-4): `round7_learning_curve.md` + `phase7_analysis.py` + figure; report verifier `phase7_report_verify.py` ALL PASS. Key numbers: L0 median MAE 20.988 → FT-1 10.221 (50.5% gap closed) → FT-2 3.911 (**90.1%**) → FT-3 3.180 (95.7%) → FULL 2.538; effect size −9.1/−13.1/−13.7 %SOH median ΔMAE, improved 221–224/240 runs, 8/8 cells, 5/5 seeds; CAL reference: CAL-1 degenerate 60.8% → 0% recovery, FT dominates CAL at every level (replicates 6B verdict).
-- Bugs caught and fixed during verification: per-row dump lacked an `arm` column (FT/CAL rows indistinguishable — fixed, re-run, re-verified); report verifier had 959,780 vs actual 959,790 prediction instances (fixed); report's FULL "weights updated = no" corrected to "yes (trained from scratch)"; an external broken refactor of the FULL-shared loop (IndentationError + undefined vars) was completed and verified.
-- Cost measured: FT 0.37 h total, FULL 7.97 h (40 runs × 699–1,459 s), backbones ~1.9 h → ≈10.2 h CPU.
+- Read `Round 7B Advisor Comment.txt` (received 2026-12-07, 38 lines, unmodified): Round 7 report accepted in substance; two closure checks before Round 8. Transcribed as R7-C6 into `advisor_directives.md` (source untouched).
+- Created `advisor_rounds/round_07b_record.md` (status PLANNING, required-items table); updated `round_07_record.md` header (review received, not closed).
+- Check 1 (R7-C6.1): warm FT vs from-scratch on the SAME 1/2/3 labeled cells, identical test cells, comparable training + selection budget — establishes whether NASA pretraining contributes over direct CALCE training.
+- Check 2 (R7-C6.2): actual vs predicted SOH curves per held-out cell + per-cell MAE/RMSE/R2, focus CS2_8/CS2_21; existing per-cycle dumps hold all needed predictions (analysis task, no new fitting required); wording must use target-BATTERY efficiency, not cycle counts.
+- Round 8 spec captured (R7-C6.3): 3 EIS representations (raw / PCA-reduced / impedance features), all preprocessing+PCA+selection inside training folds, no AE return, no complex architectures, fusion deferred to Round 9.
 
 ### Unresolved
 
-- Dom: convert `round7_learning_curve.md` to PDF in Antigravity (learning-curve figure must render) and send to the advisor; on PASS, Round 7 closes and Stage 3 (Round 8) planning starts.
-- active_experiment.md §5 headline numbers refresh still pending from earlier pruning note.
+- Draft the Round 7B PAEV plan (scratch-baseline cost must be smoke-measured first); Dom approves before execution.
+- Dom: pruning after this update (session 7B).
 
 ### Files changed (this session)
 
-- `Autoencoder/round7_stage2/`: `phase7_learning_curve.py`, `phase7_analysis.py`, `phase7_verify.py`, `phase7_report_verify.py`, `round7_learning_curve.md`, `round7_stage2_work_plan.md`, summary/dump CSVs (smoke, probe, full), `phase7_fig_learning_curve.png`; `advisor_rounds/round_07_record.md`; `active_experiment.md` §1–2.
+- `advisor_directives.md` (R7-C6), `advisor_rounds/round_07b_record.md` (new), `advisor_rounds/round_07_record.md` (header), `active_experiment.md` (§1–2).
 
 ### Verification
 
-- `phase7_verify.py` (P7-3 loop check) 6/6 ALL PASS; `phase7_report_verify.py` (report vs source CSVs + grep checklist) ALL PASS.
-- Commits this session: 5cabf74 → 6544498 → e9a9fd9 → 2cc9a1e → 2cb8ea3 → 660a517 → 449ca74 → d460789, all pushed to main.
+- Advisor comment read once from the original (38 lines, mtime 2026-12-07); transcription checked line-by-line; original not modified.
 
 ### First action (next session)
 
-- If the advisor's Round 7 review has arrived: transcribe it (one read of the new comment file), close Round 7, draft the Stage 3 (Round 8 frequency-domain) PAEV plan under R7-C2 Stage 3 rules (simple interpretable representations first; same validation discipline; negative result acceptable). If not arrived: low-risk maintenance only (e.g., the §5 headline-number refresh).
+- Draft the Round 7B PAEV plan: (1) scratch-baseline arm design (same 1/2/3 cells, matched test cells, select_ep budget comparable) with smoke-measured cost; (2) degradation-curve + per-cell-metric analysis script over existing dumps. Present for approval before any run.
 
 ## 4. Where we are
 
