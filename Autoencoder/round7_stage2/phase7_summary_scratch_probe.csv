@@ -1,0 +1,4 @@
+pool,seed,test_cell,arm,level,path_id,subset,n_labeled_cells,n_labeled_cycles,fit_seconds,inference_seconds,cfg,sel_epochs,sel_degenerate,cal_degenerate,MAE,RMSE,R2
+room,42,CS2_21,SCRATCH-1,1,0,CS2_34,1,471,20.03,,"[8, 4]/l2=0.0001",200,True,,45.748,46.703,-89.622
+room,42,CS2_21,SCRATCH-2,2,0,CS2_34|CS2_33,2,939,23.17,,"[8, 4]/l2=0.0001",200,True,,4.356,5.44,-0.23
+room,42,CS2_21,SCRATCH-3,3,0,CS2_34|CS2_33|CS2_35,3,1461,34.19,,"[8, 4]/l2=0.0001",200,True,,5.84,7.245,-1.181
