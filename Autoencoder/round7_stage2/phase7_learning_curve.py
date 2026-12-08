@@ -327,31 +327,32 @@ def main():
                     perm = list(rng.permutation(train_cells))
                     for k in (1, 2, 3):
                         subset = perm[:k]
+                        # R7-C6.1 scratch arm: cfg from the FULL selection (no test leakage);
+                        # runs in EVERY mode (R7B fix 2026-12-08: was previously probe-only)
+                        keysc = (pool, seed, t, f"SCRATCH-{k}", k, pid)
+                        if keysc not in done:
+                            m_a = np.logical_or.reduce([cellmask[c] for c in subset])
+                            d2, l22, ep2, f_deg = full_cfg(cs2, cells, seed, t, Xc, yc, bc,
+                                                           bp_max, pat)
+                            t1 = time.perf_counter()
+                            try:
+                                sc_s = MinMaxScaler().fit(Xc[m_a])
+                                mu_s, sd_s = yc[m_a].mean(), yc[m_a].std()
+                                bp = scratch_fit(d2, l22, sc_s.transform(Xc[m_a]), yc[m_a],
+                                                 mu_s, sd_s, seed, ep2)
+                                p = rc.predict(bp, sc_s.transform(Xc[m_te]), mu_s, sd_s)
+                                fit_s = time.perf_counter() - t1
+                            except (TypeError, RuntimeError):
+                                prog("  [guard] scratch diverged")
+                                p = np.full(int(m_te.sum()), np.nan)
+                                fit_s = time.perf_counter() - t1
+                            _dump(DUMP, pool, seed, t, f"SCRATCH-{k}", k, pid, y_te, p)
+                            emit(row(pool, seed, t, f"SCRATCH-{k}", k, pid, subset,
+                                     int(m_a.sum()), fit_s, np.nan, d2, l22, ep2, f_deg,
+                                     metrics(y_te, p)))
+                            prog(f"[SCRATCH {pool} s{seed}] t={t} path{pid} k={k} "
+                                 f"cfg={d2}/{l22} ep={ep2} fit={fit_s:.0f}s")
                         if SCR_ONLY:
-                            # R7-C6.1 scratch arm: cfg from the FULL selection (no test leakage)
-                            keysc = (pool, seed, t, f"SCRATCH-{k}", k, pid)
-                            if keysc not in done:
-                                m_a = np.logical_or.reduce([cellmask[c] for c in subset])
-                                d2, l22, ep2, f_deg = full_cfg(cs2, cells, seed, t, Xc, yc, bc,
-                                                               bp_max, pat)
-                                t1 = time.perf_counter()
-                                try:
-                                    sc_s = MinMaxScaler().fit(Xc[m_a])
-                                    mu_s, sd_s = yc[m_a].mean(), yc[m_a].std()
-                                    bp = scratch_fit(d2, l22, sc_s.transform(Xc[m_a]), yc[m_a],
-                                                     mu_s, sd_s, seed, ep2)
-                                    p = rc.predict(bp, sc_s.transform(Xc[m_te]), mu_s, sd_s)
-                                    fit_s = time.perf_counter() - t1
-                                except (TypeError, RuntimeError):
-                                    prog("  [guard] scratch diverged")
-                                    p = np.full(int(m_te.sum()), np.nan)
-                                    fit_s = time.perf_counter() - t1
-                                _dump(DUMP, pool, seed, t, f"SCRATCH-{k}", k, pid, y_te, p)
-                                emit(row(pool, seed, t, f"SCRATCH-{k}", k, pid, subset,
-                                         int(m_a.sum()), fit_s, np.nan, d2, l22, ep2, f_deg,
-                                         metrics(y_te, p)))
-                                prog(f"[SCRATCH {pool} s{seed}] t={t} path{pid} k={k} "
-                                     f"cfg={d2}/{l22} ep={ep2} fit={fit_s:.0f}s")
                             continue
                         keyft = (pool, seed, t, f"FT-{k}", k, pid)
                         if keyft not in done:
@@ -420,6 +421,11 @@ def main():
                      d2, l22, ep2, f_deg, metrics(y_te, p_f)))
             prog(f"[FULL shared s{seed}] t={t} cfg={d2}/{l22} ep={ep2} "
                  f"{'DEG' if f_deg else 'ok'} fit={fit_s:.0f}s")
+    if tag == "full":
+        sfin = pd.read_csv(SUMMARY)
+        n_scr = int(sfin.arm.str.startswith("SCRATCH").sum())
+        assert n_scr == 2 * len(SEEDS) * 8 * R_PATHS * 3, \
+            f"SCRATCH rows incomplete: {n_scr}/720 (R7B fix guard)"
     prog(f"DONE tag={tag}: {SUMMARY}")
 
 
