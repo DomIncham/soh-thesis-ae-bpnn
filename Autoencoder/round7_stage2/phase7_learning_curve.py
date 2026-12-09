@@ -166,18 +166,20 @@ FULL_CFG = {}
 FULL_CFG_CACHE_FILE = HERE / "phase7_fullcfg_cache.csv"
 
 
-def _load_fullcfg_cache():
-    """Persist FULL_CFG selections to disk so restarts do not recompute them (R7B)."""
+def _load_fullcfg_cache(bp_max, pat):
+    """Persist FULL_CFG selections to disk so restarts do not recompute them (R7B).
+    Keyed by (bp_max, pat): smoke/probe selections (reduced budget) never leak into full runs."""
     if FULL_CFG or not FULL_CFG_CACHE_FILE.exists():
         return
     c = pd.read_csv(FULL_CFG_CACHE_FILE)
+    c = c[(c.bp_max == bp_max) & (c.pat == pat)]
     for r in c.itertuples():
         FULL_CFG[(int(r.seed), r.test_cell)] = (
             ast.literal_eval(r.dims), float(r.l2), int(r.ep), bool(r.deg))
 
 
-def _save_fullcfg(key, val):
-    row = pd.DataFrame([dict(seed=key[0], test_cell=key[1],
+def _save_fullcfg(key, val, bp_max, pat):
+    row = pd.DataFrame([dict(seed=key[0], test_cell=key[1], bp_max=bp_max, pat=pat,
                              dims=str(list(val[0])), l2=val[1], ep=val[2], deg=val[3])])
     row.to_csv(FULL_CFG_CACHE_FILE, mode="a", header=not FULL_CFG_CACHE_FILE.exists(),
                index=False)
@@ -212,7 +214,7 @@ def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
     else:
         _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
     FULL_CFG[key] = (d2, l22, ep2, f_deg)
-    _save_fullcfg(key, FULL_CFG[key])
+    _save_fullcfg(key, FULL_CFG[key], bp_max, pat)
     return FULL_CFG[key]
 
 
@@ -278,7 +280,7 @@ def main():
         r_paths = 1 if a.smoke else R_PATHS
         test_cells_override = False
     nasa, cs2 = pools()
-    _load_fullcfg_cache()
+    _load_fullcfg_cache(bp_max, pat)
     global SUMMARY, DUMP
     SUMMARY = HERE / f"phase7_summary_{tag}.csv"
     DUMP = HERE / f"phase7_preds_dump_{tag}.csv"
