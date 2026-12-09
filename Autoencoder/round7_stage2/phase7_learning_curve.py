@@ -19,7 +19,7 @@
 # Output: phase7_summary.csv (resume-safe), phase7_preds_dump.csv (append), both in this folder.
 # Usage:  python phase7_learning_curve.py --smoke          # room pool, 2 seeds, 1 test cell, R=1
 #         python phase7_learning_curve.py                  # full budget
-import argparse, itertools, os, sys, time
+import argparse, ast, itertools, os, sys, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -163,6 +163,24 @@ def backbone(nasa, pool, seed, bp_max, pat):
 
 
 FULL_CFG = {}
+FULL_CFG_CACHE_FILE = HERE / "phase7_fullcfg_cache.csv"
+
+
+def _load_fullcfg_cache():
+    """Persist FULL_CFG selections to disk so restarts do not recompute them (R7B)."""
+    if FULL_CFG or not FULL_CFG_CACHE_FILE.exists():
+        return
+    c = pd.read_csv(FULL_CFG_CACHE_FILE)
+    for r in c.itertuples():
+        FULL_CFG[(int(r.seed), r.test_cell)] = (
+            ast.literal_eval(r.dims), float(r.l2), int(r.ep), bool(r.deg))
+
+
+def _save_fullcfg(key, val):
+    row = pd.DataFrame([dict(seed=key[0], test_cell=key[1],
+                             dims=str(list(val[0])), l2=val[1], ep=val[2], deg=val[3])])
+    row.to_csv(FULL_CFG_CACHE_FILE, mode="a", header=not FULL_CFG_CACHE_FILE.exists(),
+               index=False)
 
 
 def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
@@ -194,6 +212,7 @@ def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
     else:
         _, d2, l22, ep2, _ = min(ok2, key=lambda c: c[0])
     FULL_CFG[key] = (d2, l22, ep2, f_deg)
+    _save_fullcfg(key, FULL_CFG[key])
     return FULL_CFG[key]
 
 
@@ -259,6 +278,7 @@ def main():
         r_paths = 1 if a.smoke else R_PATHS
         test_cells_override = False
     nasa, cs2 = pools()
+    _load_fullcfg_cache()
     global SUMMARY, DUMP
     SUMMARY = HERE / f"phase7_summary_{tag}.csv"
     DUMP = HERE / f"phase7_preds_dump_{tag}.csv"
