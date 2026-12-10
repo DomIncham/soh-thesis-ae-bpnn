@@ -2,7 +2,9 @@
 
 - **Received:** 2026-12-07 (`Comment Prof and Report/Comment Prof/Round 7B Advisor Comment.txt`,
   38 lines, advisor review of the Round 7 learning-curve report)
-- **Status:** PLANNING — no check executed yet; PAEV plan for the two checks is the next step
+- **Status:** both checks EXECUTED and verified (2026-12-11); report drafted at
+  `Comment Prof and Report/Report/round_07b_report_to_advisor.md` (links verified against commit
+  aec264b) — awaiting advisor review before Round 8
 - **Verdict on Round 7:** substantial improvement at 2-3 labeled batteries; learning curve is
   useful evidence. Round 7 NOT closed until the two checks below are submitted and reviewed.
 - **Round 8 gate:** frequency-domain branch starts only after the two checks pass.
