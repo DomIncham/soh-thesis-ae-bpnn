@@ -4,7 +4,7 @@ Dear Advisor,
 
 This report answers your two checks from the Round 7B review (2026-12-07). All files are on the
 private repository `github.com/DomIncham/soh-thesis-ae-bpnn`. Links point to commit
-`aec264b` (2026-12-11), so the numbers you see are fixed and reproducible.
+`2a1b016` (2026-12-11), so the numbers you see are fixed and reproducible.
 
 ## Check 1 — Scratch baseline vs warm fine-tuning (R7-C6.1)
 
@@ -41,11 +41,11 @@ the FULL-arm selection. No test-cell rows entered any fit or selection. Fallback
 (R6-C4): the calibration fallback rates are unchanged from Round 7 (CAL arms, reported in the
 Round 7 report).
 
-Full table: [phase7b_scratch_vs_ft.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.csv) ·
-raw results table (all 2,280 runs): [phase7_summary_full.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7_summary_full.csv) ·
-per-run metrics behind every median: [phase7b_per_run_metrics.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_per_run_metrics.csv)
-Code: [phase7b_scratch_vs_ft.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.py) ·
-[phase7_learning_curve.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7_learning_curve.py)
+Full table: [phase7b_scratch_vs_ft.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.csv) ·
+raw results table (all 2,280 runs): [phase7_summary_full.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7_summary_full.csv) ·
+per-run metrics behind every median: [phase7b_per_run_metrics.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_per_run_metrics.csv)
+Code: [phase7b_scratch_vs_ft.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.py) ·
+[phase7_learning_curve.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7_learning_curve.py)
 
 ## Check 2 — Degradation-trend verification (R7-C6.2)
 
@@ -64,11 +64,11 @@ R2 for every arm. No new fitting was needed; we re-analyzed the Round 7 per-cycl
 3. For the other six cells, FT-3 reaches R2 = 0.21–0.43 and MAE = 2.8–3.2 %SOH, close to the
    FULL reference (R2 = 0.52–0.74).
 
-Per-cell metrics: [phase7b_per_cell_metrics.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_per_cell_metrics.csv)
-Trend checks (flat-prediction diagnostics): [phase7b_trend_checks.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_trend_checks.csv)
-Figures — focus cells: [phase7b_fig_degradation_focus.png](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_fig_degradation_focus.png) ·
-all 8 cells: [phase7b_fig_degradation_all.png](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_fig_degradation_all.png)
-Analysis code: [phase7b_degradation.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_degradation.py)
+Per-cell metrics: [phase7b_per_cell_metrics.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_per_cell_metrics.csv)
+Trend checks (flat-prediction diagnostics): [phase7b_trend_checks.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_trend_checks.csv)
+Figures — focus cells: [phase7b_fig_degradation_focus.png](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_fig_degradation_focus.png) ·
+all 8 cells: [phase7b_fig_degradation_all.png](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_fig_degradation_all.png)
+Analysis code: [phase7b_degradation.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/Autoencoder/round7_stage2/phase7b_degradation.py)
 
 ## Scope of the conclusion (per your note)
 
@@ -85,7 +85,7 @@ confirmation.
 
 ## Full state card
 
-[active_experiment.md](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/active_experiment.md) ·
-[Round 7B record](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/advisor_rounds/round_07b_record.md)
+[active_experiment.md](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/active_experiment.md) ·
+[Round 7B record](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/advisor_rounds/round_07b_record.md)
 
 — Dom, 2026-12-11
