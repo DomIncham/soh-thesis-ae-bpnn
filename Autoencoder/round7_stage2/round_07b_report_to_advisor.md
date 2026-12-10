@@ -41,7 +41,9 @@ the FULL-arm selection. No test-cell rows entered any fit or selection. Fallback
 (R6-C4): the calibration fallback rates are unchanged from Round 7 (CAL arms, reported in the
 Round 7 report).
 
-Full table: [phase7b_scratch_vs_ft.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.csv)
+Full table: [phase7b_scratch_vs_ft.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.csv) ·
+raw results table (all 2,280 runs): [phase7_summary_full.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7_summary_full.csv) ·
+per-run metrics behind every median: [phase7b_per_run_metrics.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_per_run_metrics.csv)
 Code: [phase7b_scratch_vs_ft.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7b_scratch_vs_ft.py) ·
 [phase7_learning_curve.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/aec264bd610ccfe738f4f7416d4156923138bd2/Autoencoder/round7_stage2/phase7_learning_curve.py)
 
