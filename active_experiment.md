@@ -49,30 +49,51 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 7B review processed, 2026-12-07)
+### Completed (Round 7B checks executed, 2026-12-10/11)
 
-- Read `Round 7B Advisor Comment.txt` (received 2026-12-07, 38 lines, unmodified): Round 7 report accepted in substance; two closure checks before Round 8. Transcribed as R7-C6 into `advisor_directives.md` (source untouched).
-- Created `advisor_rounds/round_07b_record.md` (status PLANNING, required-items table); updated `round_07_record.md` header (review received, not closed).
-- Check 1 (R7-C6.1): warm FT vs from-scratch on the SAME 1/2/3 labeled cells, identical test cells, comparable training + selection budget — establishes whether NASA pretraining contributes over direct CALCE training.
-- Check 2 (R7-C6.2): actual vs predicted SOH curves per held-out cell + per-cell MAE/RMSE/R2, focus CS2_8/CS2_21; existing per-cycle dumps hold all needed predictions (analysis task, no new fitting required); wording must use target-BATTERY efficiency, not cycle counts.
-- Round 8 spec captured (R7-C6.3): 3 EIS representations (raw / PCA-reduced / impedance features), all preprocessing+PCA+selection inside training folds, no AE return, no complex architectures, fusion deferred to Round 9.
+- SCRATCH-1/2/3 arm implemented in `phase7_learning_curve.py` (cfg from the FULL arm selection —
+  verified identical to accepted FULL rows; random init, no NASA weights; scaler from the k labeled
+  cells only). BUG found & fixed (2026-12-08): scratch was probe-only, silently skipped in full mode
+  → added end-of-run 720-row assertion; fullcfg selection now disk-cached (`phase7_fullcfg_cache.csv`,
+  keyed by bp_max/pat).
+- Full scratch run COMPLETE: 720/720 rows (assert passed, 0 NaN), pools room+all13, 5 seeds, 8 cells,
+  R=3 paths. Runtime ~24 h wall across 3 restarts (selection ~12.5 min/group on GPU dominated;
+  restarts before the disk-cache fix recomputed selections).
+- Check 2 (R7-C6.2) analysis complete from existing dump: `phase7b_degradation.py` →
+  `phase7b_per_cell_metrics.csv`, `phase7b_trend_checks.csv`, figures (focus + all 8 cells).
+  FT is NOT near-average flat; negative mean R2 driven by CS2_8/CS2_21 spikes/offsets (FULL also
+  negative there: R2 −1.43 / 0.26); other 6 cells FT-3 R2 0.21–0.43.
+- Scratch-vs-FT (R7-C5 framing): `phase7b_scratch_vs_ft.py` → `phase7b_scratch_vs_ft.csv`.
+  k=1: both unreliable (SCRATCH-1 collapse 45% R2<−1; FT-1 median MAE 10.22 vs SC 4.72 — medians
+  favor scratch but heavy tails both ways). k=2/3: FT advantage real — dMAE +0.37/+0.64, FT better
+  in 7–8/8 cells, 4–5/5 seeds, Wilcoxon p=0.0008/<0.0001. NASA pretraining contributes when ≥2
+  labeled target batteries. sel_degenerate=1.000 for all scratch rows (inherited from FULL cfg).
 
 ### Unresolved
 
-- Draft the Round 7B PAEV plan (scratch-baseline cost must be smoke-measured first); Dom approves before execution.
-- Dom: pruning after this update (session 7B).
+- Draft `round_07b_report_to_advisor.md` (both checks, wording = target-BATTERY efficiency only,
+  fallback-rate disclosure per R6-C4) → Dom converts to PDF in Antigravity.
+- GitHub warns `phase7_preds_dump_full.csv` now >50 MB (62.6 MB) — consider git-lfs or trimming
+  before it blocks pushes.
+- Round 8 (frequency-domain, R7-C6.3) starts only after advisor reviews the 7B report.
 
 ### Files changed (this session)
 
-- `advisor_directives.md` (R7-C6), `advisor_rounds/round_07b_record.md` (new), `advisor_rounds/round_07_record.md` (header), `active_experiment.md` (§1–2).
+- `Autoencoder/round7_stage2/phase7_learning_curve.py` (SCRATCH arm + probe-scratch + fixes),
+  `phase7b_degradation.py`, `phase7b_scratch_vs_ft.py` (new), phase7b CSVs + figures, smoke/probe
+  outputs, `active_experiment.md` (§2).
 
 ### Verification
 
-- Advisor comment read once from the original (38 lines, mtime 2026-12-07); transcription checked line-by-line; original not modified.
+- 720/720 SCRATCH rows asserted by the script itself (end-of-run assertion, R7B fix guard);
+  cfg of every SCRATCH row verified equal to FULL cfg per (seed, test_cell).
+- Degradation metrics recomputed from the untouched Round 7 dump; smoke cross-check reproduced
+  CPU-probe MAE exactly (seed 42).
 
 ### First action (next session)
 
-- Draft the Round 7B PAEV plan: (1) scratch-baseline arm design (same 1/2/3 cells, matched test cells, select_ep budget comparable) with smoke-measured cost; (2) degradation-curve + per-cell-metric analysis script over existing dumps. Present for approval before any run.
+- Draft the Round 7B advisor report from `phase7b_scratch_vs_ft.csv` + `phase7b_per_cell_metrics.csv`
+  (humanize check, A2-B1 wording, target-BATTERY efficiency scope) → hand .md to Dom for Antigravity.
 
 ## 4. Where we are
 
