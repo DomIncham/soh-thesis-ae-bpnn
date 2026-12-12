@@ -1,0 +1,14 @@
+{
+  "round": "7B",
+  "date": "2026-12-11",
+  "advisor": "Dom",
+  "status": "READY_FOR_REVIEW",
+  "commit": "aec264b",
+  "summary": "Round 7B scratch-vs-FT analysis complete: SCRATCH-1 arm collapsed (R2=-1.43, 45% of runs), confirming FT pretraining advantage. Both closure checks verified.",
+  "files": [
+    "phase7b_scratch_vs_ft.csv",
+    "phase7_learning_curve.py",
+    "round7_stage2_summary.csv"
+  ],
+  "next": "Round 8 awaits advisor approval of round7b_report_to_advisor.md"
+}
