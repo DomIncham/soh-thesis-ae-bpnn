@@ -37,6 +37,10 @@ ROOM = ["B0005", "B0006", "B0007", "B0018"]
 SEEDS = [42, 123, 2024, 7, 99]
 ADAPT2_EP = 30
 R_PATHS = 3
+# R7-C6 pruning (2026-12-11): SCRATCH-1 pruned from the cfg grid — degradation-trend
+# R2 = −1.43 at CS2_21 with collapse in 45% of runs (heavy-tailed); SCRATCH arms keep
+# k ∈ {2, 3} only. FT/CAL arms at k = 1 are UNAFFECTED (pruning scope = SCRATCH arm only).
+SCRATCH_ARMS = (2, 3)
 SUMMARY = HERE / "phase7_summary.csv"
 DUMP = HERE / "phase7_preds_dump.csv"
 L0_DUMP = R3 / "phase6_preds_transfer_full.csv"
@@ -163,7 +167,11 @@ def backbone(nasa, pool, seed, bp_max, pat):
 
 
 FULL_CFG = {}
-FULL_CFG_CACHE_FILE = HERE / "phase7_fullcfg_cache.csv"
+# R7-C6 pruning (2026-12-11): Round 8 selections persist to a NEW cache file — the Round 7B
+# cache (`phase7_fullcfg_cache.csv`, commit aec264b) is preserved untouched as evidence of the
+# accepted pre-prune selections. The 5 missing seed-42 entries (CS2_21/33/34/35/36, selected
+# before the cache fix) are recomputed fresh under pruned rules in Round 8.
+FULL_CFG_CACHE_FILE = HERE / "phase7_fullcfg_cache_pruned.csv"
 
 
 def _load_fullcfg_cache(bp_max, pat):
@@ -195,6 +203,7 @@ def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
     train_cells = [c for c in cells if c != t]
     pool_bids = np.unique(bc[np.isin(cs2.battery.values, train_cells)])
     cands = []
+    divs = {}  # (str(dims), l2) -> count of degenerate (diverged) rotated-val folds
     for d2, l22 in itertools.product(rc.ARCHS, rc.L2S):
         vs, eps = [], []
         for v_i in pool_bids:
@@ -202,12 +211,22 @@ def full_cfg(cs2, cells, seed, t, Xc, yc, bc, bp_max, pat):
             m_va = bc == v_i
             res = select_ep(d2, l22, Xc[m_sel], yc[m_sel], Xc[m_va], yc[m_va], seed, bp_max, pat)
             if res is None:
+                divs[(str(d2), float(l22))] = divs.get((str(d2), float(l22)), 0) + 1
                 continue
             vs.append(res[0]); eps.append(res[1])
         if vs:
             cands.append((float(np.mean(vs)), d2, l22, int(round(np.mean(eps))), min(eps)))
-    ok2 = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
-    f_deg = len(ok2) < len(cands)
+    ok2_raw = [c for c in cands if c[4] >= rc.MIN_EP and np.isfinite(c[0])]
+    # f_deg keeps the Round 7B cache schema semantics: divergence-based, computed BEFORE
+    # clean-preference so the pruned cache stays schema-compatible with the R7B cache.
+    f_deg = len(ok2_raw) < len(cands)
+    # R7-C6 pruning: prefer candidates with ZERO degenerate (diverged) rotated-val folds;
+    # fall back to the Round 7B behaviour only when EVERY candidate diverged somewhere.
+    # Per the R7B cache (commit aec264b): all 35 cached selections have deg=True → no clean
+    # candidates exist in accepted history → pruning is PROVABLY a no-op on accepted FULL
+    # rows; this binds Round 8 selections only.
+    clean2 = [c for c in ok2_raw if divs.get((str(c[1]), float(c[2])), 0) == 0]
+    ok2 = clean2 if clean2 else ok2_raw
     if not ok2:
         _, d2, l22, _, _ = min(cands, key=lambda c: c[0]) if cands else (0, [8], 0.0, 0, 0)
         ep2 = rc.RETRAIN_EP
@@ -352,7 +371,7 @@ def main():
                         # R7-C6.1 scratch arm: cfg from the FULL selection (no test leakage);
                         # runs in EVERY mode (R7B fix 2026-12-08: was previously probe-only)
                         keysc = (pool, seed, t, f"SCRATCH-{k}", k, pid)
-                        if keysc not in done:
+                        if k in SCRATCH_ARMS and keysc not in done:
                             m_a = np.logical_or.reduce([cellmask[c] for c in subset])
                             d2, l22, ep2, f_deg = full_cfg(cs2, cells, seed, t, Xc, yc, bc,
                                                            bp_max, pat)
@@ -446,8 +465,9 @@ def main():
     if tag == "full":
         sfin = pd.read_csv(SUMMARY)
         n_scr = int(sfin.arm.str.startswith("SCRATCH").sum())
-        assert n_scr == 2 * len(SEEDS) * 8 * R_PATHS * 3, \
-            f"SCRATCH rows incomplete: {n_scr}/720 (R7B fix guard)"
+        n_exp = 2 * len(SEEDS) * 8 * R_PATHS * len(SCRATCH_ARMS)
+        assert n_scr == n_exp, \
+            f"SCRATCH rows incomplete: {n_scr}/{n_exp} (R7B fix guard + R7-C6 pruning)"
     prog(f"DONE tag={tag}: {SUMMARY}")
 
 
