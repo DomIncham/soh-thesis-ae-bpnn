@@ -31,14 +31,26 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 > This section is mutable. Update it whenever the advisor round, work phase, objective, blocker, scope, or thesis-writing status changes.
 
-- Current advisor round: Round 7B (closure checks for Round 7) — advisor review received 2026-12-07 (`Round 7B Advisor Comment.txt`), transcribed as R7-C6 in `advisor_directives.md`
-- Round 7 status: learning-curve report ACCEPTED in substance ("substantial improvement", "progressing in the right direction") but Round 7 NOT CLOSED — two checks required (R7-C6.1 scratch baseline; R7-C6.2 degradation-trend curves + per-cell metrics, focus CS2_8/CS2_21; conclusion phrased as target-BATTERY efficiency only)
-- Current work phase: Round 7B planning — PAEV plan for the two checks NOT yet drafted; no check executed
-- Current objective: draft + approve Round 7B PAEV plan → execute the two checks → report → advisor review → then Round 8 (Stage 3 frequency-domain, 3 EIS representations, fold-internal preprocessing, no AE return, fusion deferred to Round 9)
-- Current blocker: Round 7B PAEV plan not yet drafted
-- Key result of the accepted part: 2 labeled target cells close 90.1% of the zero-shot→FULL gap (median), 3 cells 95.7%; consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
-- New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as repeated-combination evidence
-- Roadmap position: Round 7B closure checks → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion → Stage 5 Round 10 final benchmark
+- Current advisor round: Round 7B CLOSED (checks executed & verified 2026-12-10/11; advisor
+  report delivered at commit `2a1b016`, links repointed to `aec264b` at `9c1d686`) — next:
+  PRUNING, then Round 8
+- Round 7B status: both closure checks EXECUTED — SCRATCH arm 720/720 rows (0 NaN, assert
+  passed), scratch-vs-FT effect sizes + per-cell degradation analysis delivered; Round 7
+  substance ACCEPTED ("substantial improvement", "progressing in the right direction")
+- Current work phase: PRUNING — cut degenerate/collapse arms (SCRATCH-1, FULL-cfg degenerate
+  rows per R7-C6: R2 ≤ −1.43 at CS2_21) from the active cfg grid before Round 8
+- Current objective: prune cfg grid → re-verify accepted FULL rows unaffected → then Round 8
+  (Stage 3 frequency-domain, 3 EIS representations, fold-internal preprocessing, no AE return,
+  fusion deferred to Round 9)
+- Current blocker: none — pruning is unblocked; fullcfg disk cache (`phase7_fullcfg_cache.csv`,
+  commit `aec264b`) makes the pruned re-verification cheap
+- Key result of the accepted part: 2 labeled target cells close 90.1% of the zero-shot→FULL gap
+  (median), 3 cells 95.7%; consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
+- New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent
+  batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as
+  repeated-combination evidence
+- Roadmap position: PRUNING → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion →
+  Stage 5 Round 10 final benchmark
 - Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
 - Thesis drafting: still out of scope until the advisor answers the title question
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
