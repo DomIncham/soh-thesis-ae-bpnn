@@ -32,8 +32,9 @@ unseen-battery evaluation?
    information beyond the current proxy-audited time-domain features. Roadmap Stage 3
    decision point explicitly accepts this outcome.
 2. **If the frequency branch is ever revisited (Round 9 decision point), the justified
-   choice would be PHYS** — best median fold R² (0.410 vs PCA 0.409 / raw 0.322), least-bad
-   on B0018 (−0.110), and residual errors partially uncorrelated with TD8 on B0006/B0007 —
+   choice would be PHYS** — statistically tied with PCA on median fold R² (0.4098 vs
+   0.4093 — a near-tie, not a win), clearly ahead of raw (0.322), least-bad on B0018
+   (−0.110), and residual errors partially uncorrelated with TD8 on B0006/B0007 —
    but the accuracy gap (≈0.43 R²) and the blend test show this does not translate into
    benefit today.
 3. **Recommended next step (Round 9 gate):** do NOT proceed to time–frequency fusion on

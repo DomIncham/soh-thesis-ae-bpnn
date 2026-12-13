@@ -1,5 +1,5 @@
-pooled_R2,pooled_MAE,median_R2,mean_R2,B0018_R2
-0.8839,2.528,0.8904,0.8032,0.5149
-0.4296,5.8278,0.3219,0.1561,-0.612
-0.4702,5.4771,0.4092,0.1496,-0.8214
-0.4533,5.5268,0.4098,0.3336,-0.1097
+pooled_R2,pooled_MAE,median_R2,mean_R2,B0018_R2,Protocol,Seeds,Units,FallbackRate,RowSet,ProxyLabels
+0.8839,2.528,0.8904,0.8032,0.5149,nested LOBO rotated battery-wise; scaler/PCA/selection fit inside training folds only,"42,7,2026 (final refit averaged)",MAE/RMSE in SOH percentage points; R2 unitless,0.68% (as step4b),880 rows matched (from step4b),per-arm as step4b
+0.4296,5.8278,0.3219,0.1561,-0.612,nested LOBO rotated battery-wise; scaler/PCA/selection fit inside training folds only,"42,7,2026 (final refit averaged)",MAE/RMSE in SOH percentage points; R2 unitless,0.68% (as step4b),880 rows matched (from step4b),per-arm as step4b
+0.4702,5.4771,0.4092,0.1496,-0.8214,nested LOBO rotated battery-wise; scaler/PCA/selection fit inside training folds only,"42,7,2026 (final refit averaged)",MAE/RMSE in SOH percentage points; R2 unitless,0.68% (as step4b),880 rows matched (from step4b),per-arm as step4b
+0.4533,5.5268,0.4098,0.3336,-0.1097,nested LOBO rotated battery-wise; scaler/PCA/selection fit inside training folds only,"42,7,2026 (final refit averaged)",MAE/RMSE in SOH percentage points; R2 unitless,0.68% (as step4b),880 rows matched (from step4b),per-arm as step4b
