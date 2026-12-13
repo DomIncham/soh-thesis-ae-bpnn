@@ -58,66 +58,50 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 8 / Stage 3 PAEV plan drafted + moved + uncertainties closed, 2026-12-13)
+### Completed (Round 8 Step 0 EIS pre-check executed, 2026-12-13)
 
-- Read both originals unmodified: `Round 8 Advisor Comment.txt` (29 lines) and
-  `Dom_Research_Roadmap_After_Round6.pdf` — Stage 3 = Round 8 (frequency-domain SOH
-  branch), incl. its decision point and the standing research rules.
-- Plan moved per Dom's instruction to `Autoencoder/round8_stage3/round8_stage3_pae_plan.md`
-  and rewritten as Steps 0–6 with a per-step cross-check table (comment ↔ Stage 3):
-  Step 4 = matched TD comparison (roadmap requirement, added), Step 5 = per-battery
-  help/fail + mean+median (added), Step 6 = justified choice of ONE representation for
-  Round 9 fusion or documented negative result (added). DRAFT awaiting Dom approval.
-- All three planning uncertainties CLOSED by direct probes (same session): (1) all four
-  .mat files probed — no freq field anywhere, spectra 278/278/278/53 = 887 exactly,
-  ambient_temperature 24 °C constant, B0018 measured 2008-07→08 (separate campaign vs
-  2008-04→05 for the others) → new plan risk: batch-difference confound for B0018;
-  (2) nominal grid verified from `build_verified_dataset.py`: logspace 0.1 Hz→5 kHz,
-  39 points, explicitly declared "nominal assumption, not measured"; (3) new plan
-  sub-step 0.1b: verified CSV covers Rectified_Impedance only (34,593 = 887×39) —
-  raw-array choice (48-pt Battery_impedance vs 39-pt Rectified) settled + disclosed
-  before Step 1.
-- Grounding probes run before drafting (read-only, real files): B0005.mat impedance
-  struct has NO `freq` field (only Battery_impedance 48 pts, Rectified_Impedance 39 pts,
-  Re, Rct scalars); EIS_Verified_Dataset.csv = 34,593 rows / 887 spectra with
-  nominal-ASSUMED frequency grid; NCA/NCM EIS companion zip has only 1 representative
-  cell per condition → LOBO impossible there ⇒ Round 8 scope = NASA 4 cells (documented
-  in plan as measured feasibility, not assumption).
+- Plan APPROVED (Dom); 0.1b DECIDED: raw arm = `Battery_impedance` 48 pts,
+  `Rectified_Impedance` = labelled calibrated comparison (never called raw).
+- Step 0 executed (`Autoencoder/round8_stage3/precheck_step0*.py` → `precheck_report.md`
+  + 4 evidence CSVs): measurements fallback **0.00%** (887/887 spectra clean in both
+  arrays; Re/Rct complete; 48/39 pt counts uniform); conditions: 24 °C all cycles,
+  timestamps 887/887 monotonic; campaign dates measured (B0005/06/07 2008-04→05,
+  B0018 2008-07→08 separate campaign = B0018 confound carried to Step 5).
+- Label mapping re-grounded on RAW .mat cycle indices: exact 452 (≈51%, matches the
+  historical figure), causal backward **tol=2 → 886/887 = 99.89%** (NASA pattern: impedance
+  index ≈ discharge index + 2); 1-spectrum fallback 0.11% disclosed. Prior "~51% at tol=1"
+  was interpolation-grid numbering — both numberings now documented.
+- New disclosed finding: A6 raw-vs-rectified |Z| correlation < 0.5 in **52/887 (5.86%)**
+  spectra, contiguous block cycles ~40–82 of B0005/06/07 (B0018 none; median corr 0.9373).
+  Kept in both arms, no exclusion — reported, not dropped.
+- 0.4 closed: NASA never published per-point frequency (README.txt verified) → dataset
+  limitation; disclose-and-proceed + optional advisor question in R8 report.
 
 ### Unresolved
 
-- Dom approval of the Round 8 PAEV plan before any execution (Step 0 first). NOTE: Step 0
-  now includes sub-step 0.1b (raw-array decision) — Dom may pre-select option (i) or (ii)
-  when approving to save a round-trip.
-- CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted.
-- GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA);
-  not needed for Round 8 CPU regressors unless a step needs GPU (flagged in plan).
-- NASA's own data description (web-checked 2026-12-13): published impedance structure
-  NEVER contained per-point frequency — only sweep range "0.1 Hz to 5 kHz" → dataset
-  limitation, not extraction error; author request = low-yield, disclose-and-proceed.
-  Same source settles 0.1b: `Battery_impedance` = "computed from raw data",
-  `Rectified_impedance` = "calibrated and smoothed" → raw arm = Battery_impedance (48 pts,
-  rebuild + verify); Rectified = labelled calibrated comparison (never called raw).
-  Plan 0.1b/0.4 updated accordingly; pending Dom's confirmation of 0.1b before Step 1.
+- 0.1b rebuild of the 48-pt Battery_impedance modeling dataset (Step 1 pre-work).
+- Steps 1–6 of the approved plan (not started).
+- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
+- GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
 ### Files changed (this session)
 
-- `Autoencoder/round8_stage3/round8_stage3_pae_plan.md` (moved from `advisor_rounds/`
-  + rewritten to Steps 0–6 with cross-check table), `advisor_directives.md`
-  (R8 plan cross-check note appended), `active_experiment.md` (§2).
+- `Autoencoder/round8_stage3/round8_stage3_pae_plan.md` (APPROVED + tracker),
+  `precheck_step0.py`/`step0b`/`step0c`/`step0d.py` (new), `precheck_report.md` (new),
+  `precheck_spectra_raw.csv`, `precheck_spectra_rect.csv`, `precheck_monotonic.csv`,
+  `precheck_tolerance.csv` (new evidence), `advisor_directives.md` (cross-check note),
+  `active_experiment.md` (§1–2).
 
 ### Verification
 
-- .mat probe executed with the project Python (scipy): field list printed from the real
-  file; freq-absence verified directly, not recalled from notes.
-- Zip contents listed + description file read from the archive.
-- EIS_Verified_Dataset.csv header + row count read directly.
+- All Step 0 numbers produced by executed scripts on the real .mat/CSV files (project
+  Python 3.11, scipy/pandas); no metric reported without script output.
+- A6 outlier list, tolerance table, and monotonicity all re-derived from saved CSVs.
 
 ### First action (next session)
 
-- Dom reviews/approves (or amends) `Autoencoder/round8_stage3/round8_stage3_pae_plan.md`;
-  on approval, execute Step 0 (EIS consistency pre-check) under PAEV with per-step
-  commit/push.
+- Rebuild + verify the 48-pt `Battery_impedance` modeling dataset (0.1b), then Step 1
+  (raw EIS features under nested LOBO, fold-internal preprocessing), per-step commit/push.
 
 ## 4. Where we are
 

@@ -6,11 +6,11 @@ Step status tracker (updated as work progresses):
 
 | Step | Status | Evidence |
 |---|---|---|
-| 0.1 Measurements audit | IN PROGRESS | this session |
-| 0.1b Raw-array rebuild + verify (Battery_impedance 48 pts) | IN PROGRESS | this session |
-| 0.2 Conditions (monotonicity re-run; 24 °C + campaign dates verified) | IN PROGRESS / verified | probe 2026-12-13 |
-| 0.3 SOH label mapping re-verify | IN PROGRESS | this session |
-| 0.4 Frequency grid disclosure | DONE (verified 2026-12-13; disclosure text in 0.4 below) | README.txt + probe |
+| 0.1 Measurements audit | **DONE** (fallback 0.00%; Re/Rct complete; A6 divergence 52/887 = 5.86% disclosed) | `precheck_report.md` + `precheck_spectra_*.csv` |
+| 0.1b Raw-array rebuild + verify (Battery_impedance 48 pts) | AUDIT DONE; rebuild pending (Step 1 pre-work) | `precheck_spectra_raw.csv` |
+| 0.2 Conditions | **DONE** (24 °C all; monotonic 887/887; campaign dates measured) | `precheck_monotonic.csv` |
+| 0.3 SOH label mapping re-verify | **DONE** (raw-index mapping tol=2 → 886/887 = 99.89%, causal; tol table in `precheck_tolerance.csv`) | `precheck_tolerance.csv` |
+| 0.4 Frequency grid disclosure | **DONE** (0.1 Hz–5 kHz nominal 39 pts; NASA never published per-point freq — dataset limitation) | README.txt + probe |
 | 1 Raw EIS features | NOT STARTED | — |
 | 2 PCA-reduced EIS | NOT STARTED | — |
 | 3 Physical impedance features | NOT STARTED | — |
