@@ -13,7 +13,7 @@ Step status tracker (updated as work progresses):
 | 0.4 Frequency grid disclosure | **DONE** (0.1 Hz–5 kHz nominal 39 pts; NASA never published per-point freq — dataset limitation) | README.txt + probe |
 | 1 Raw EIS features | **DONE** (2026-12-13) — nested LOBO, RF/GBR fold-internal selection, 3 seeds; per-fold R²: B0005 0.188 / B0006 0.585 / B0007 0.360 / B0018 −0.788; pooled MAE 6.02 / RMSE 7.39 / R² 0.392; fallback 0.00% | `step1_raw_eis_lobo_results.csv`, `step1_raw_eis_lobo_preds.npz` |
 | 2 PCA-reduced EIS | **DONE** (2026-12-13) — same rows/folds/seeds; PCA + n_components fold-internal; per-fold R²: 0.341 / 0.613 / 0.267 / −0.870; pooled MAE 5.72 / RMSE 7.19 / R² 0.424 — slightly better than raw (Step 1) on 3 of 4 folds | `step2_pca_eis_lobo_results.csv`, `step2_pca_eis_lobo_preds.npz` |
-| 3 Physical impedance features | NOT STARTED | — |
+| 3 Physical impedance features | **DONE** (2026-12-13) — 15 frequency-free descriptors (Re, Rct, Rtot, |Z| stats, arc proxy, low-freq slope); per-fold R²: 0.497 / 0.322 / 0.641 / **−0.106**; pooled MAE 5.54 / RMSE 7.00 / R² 0.455; per-fold R² median 0.409 = best of 3 arms; B0018 much improved vs raw/PCA | `step3_phys_eis_lobo_results.csv`, `step3_phys_features_887.csv` |
 | 4 TD matched comparison | NOT STARTED | — |
 | 5 Per-battery + mean/median | NOT STARTED | — |
 | 6 Representation choice / verdict | NOT STARTED | — |

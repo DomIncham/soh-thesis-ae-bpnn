@@ -110,9 +110,21 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   unseen-battery LOBO PCA barely improves on raw. Evidence: `step2_pca_eis_lobo_results.csv`
   + `step2_pca_eis_lobo_preds.npz`.
 
+- **Step 3 DONE (2026-12-13):** 15 frequency-free physical descriptors (Re, Rct, Rtot,
+  |Z| stats, Nyquist-arc proxy, low-frequency |Z| slope) from the raw 48-pt arrays; same
+  rows/folds/seeds. Per-fold R²: B0005 0.497 / B0006 0.322 / B0007 0.641 / **B0018 −0.106**;
+  pooled MAE 5.54 / RMSE 7.00 / **R² 0.455**; per-fold R² median 0.409 = best of the three
+  arms (raw 0.274, PCA 0.304). B0018 much improved (−0.79/−0.87 → −0.11) — physical
+  descriptors transfer better to the campaign-split battery. Diagnostic importances
+  (full-data RF, NOT a LOBO claim): Slope_lo 0.56, Zreal_min 0.14, Rtot 0.08, Re 0.06.
+  Note B0006 drops (0.59/0.61 → 0.32) — per-fold variance across arms is exactly what
+  Step 5 must table. Evidence: `step3_phys_eis_lobo_results.csv`,
+  `step3_phys_features_887.csv`, `step3_phys_eis_lobo_preds.npz`, `step3_importance.py`.
+
 ### Unresolved
 
-- Steps 3–6 of the approved plan (Step 3 physical impedance features next, same protocol).
+- Steps 4–6 of the approved plan (Step 4: TD baseline re-run on the same 886 rows, folds,
+  seeds — required before any cross-arm matched claim).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
