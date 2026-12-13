@@ -31,27 +31,25 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 > This section is mutable. Update it whenever the advisor round, work phase, objective, blocker, scope, or thesis-writing status changes.
 
-- Current advisor round: Round 7B CLOSED (checks executed & verified 2026-12-10/11; advisor
-  report delivered at commit `2a1b016`, links repointed to `aec264b` at `9c1d686`) — next:
-  PRUNING, then Round 8
-- Round 7B status: both closure checks EXECUTED — SCRATCH arm 720/720 rows (0 NaN, assert
-  passed), scratch-vs-FT effect sizes + per-cell degradation analysis delivered; Round 7
-  substance ACCEPTED ("substantial improvement", "progressing in the right direction")
-- Current work phase: PRUNING — cut degenerate/collapse arms (SCRATCH-1, FULL-cfg degenerate
-  rows per R7-C6: R2 ≤ −1.43 at CS2_21) from the active cfg grid before Round 8
-- Current objective: prune cfg grid → re-verify accepted FULL rows unaffected → then Round 8
-  (Stage 3 frequency-domain, 3 EIS representations, fold-internal preprocessing, no AE return,
-  fusion deferred to Round 9)
-- Current blocker: none — pruning is unblocked; fullcfg disk cache (`phase7_fullcfg_cache.csv`,
-  commit `aec264b`) makes the pruned re-verification cheap
-- Key result of the accepted part: 2 labeled target cells close 90.1% of the zero-shot→FULL gap
-  (median), 3 cells 95.7%; consistent across 8/8 cells and 5/5 seeds (R7-C5 rule)
-- New standing reporting rule (R7-C5): matched runs are repeated combinations, not independent
-  batteries — report effect size + per-cell/per-seed consistency; Wilcoxon kept but labeled as
-  repeated-combination evidence
-- Roadmap position: PRUNING → Stage 3 Round 8 frequency-domain → Stage 4 Round 9 fusion →
-  Stage 5 Round 10 final benchmark
+- Current advisor round: Round 8 (Frequency-Domain SOH Estimation) — advisor comment received
+  2026-12-11 (`Round 8 Advisor Comment.txt`, 29 lines, unmodified), transcribed as R8-C1 in
+  `advisor_directives.md`
+- Round 7 status: **CLOSED** — Round 7B ACCEPTED (2026-12-11) with three binding cautions:
+  (1) do not overstate the small 2-battery improvement; (2) disclose FT-vs-scratch
+  model-selection/training budget differences; (3) CORRECT CS2_21 FULL-reference R² — positive
+  0.26, not negative
+- Current work phase: Round 8 PLANNING — PAEV plan not yet drafted; no Round 8 work executed
+- Current objective: draft + approve Round 8 PAEV plan → EIS consistency pre-check (measurements,
+  conditions, SOH labels) BEFORE model development → then the three representations (raw EIS /
+  PCA-reduced EIS / physical impedance features) under nested LOBO, fold-internal preprocessing
+- Current blocker: Round 8 PAEV plan not yet drafted
+- Round 7B key result (accepted): warm FT beats scratch at 2–3 labeled batteries (clearer at 3);
+  report wording must not overstate the 2-cell case (R8-C1 caution 1)
+- Roadmap position: Round 8 frequency-domain → Stage 4 Round 9 time-frequency fusion → Stage 5
+  Round 10 final benchmark
 - Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
+- Standing bans (reiterated R8-C1): no AE optimisation, no complex architectures, fusion waits
+  for Round 9
 - Thesis drafting: still out of scope until the advisor answers the title question
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
 
@@ -61,51 +59,48 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 7B checks executed, 2026-12-10/11)
+### Completed (Round 8 comment processed, 2026-12-11)
 
-- SCRATCH-1/2/3 arm implemented in `phase7_learning_curve.py` (cfg from the FULL arm selection —
-  verified identical to accepted FULL rows; random init, no NASA weights; scaler from the k labeled
-  cells only). BUG found & fixed (2026-12-08): scratch was probe-only, silently skipped in full mode
-  → added end-of-run 720-row assertion; fullcfg selection now disk-cached (`phase7_fullcfg_cache.csv`,
-  keyed by bp_max/pat).
-- Full scratch run COMPLETE: 720/720 rows (assert passed, 0 NaN), pools room+all13, 5 seeds, 8 cells,
-  R=3 paths. Runtime ~24 h wall across 3 restarts (selection ~12.5 min/group on GPU dominated;
-  restarts before the disk-cache fix recomputed selections).
-- Check 2 (R7-C6.2) analysis complete from existing dump: `phase7b_degradation.py` →
-  `phase7b_per_cell_metrics.csv`, `phase7b_trend_checks.csv`, figures (focus + all 8 cells).
-  FT is NOT near-average flat; negative mean R2 driven by CS2_8/CS2_21 spikes/offsets (FULL also
-  negative there: R2 −1.43 / 0.26); other 6 cells FT-3 R2 0.21–0.43.
-- Scratch-vs-FT (R7-C5 framing): `phase7b_scratch_vs_ft.py` → `phase7b_scratch_vs_ft.csv`.
-  k=1: both unreliable (SCRATCH-1 collapse 45% R2<−1; FT-1 median MAE 10.22 vs SC 4.72 — medians
-  favor scratch but heavy tails both ways). k=2/3: FT advantage real — dMAE +0.37/+0.64, FT better
-  in 7–8/8 cells, 4–5/5 seeds, Wilcoxon p=0.0008/<0.0001. NASA pretraining contributes when ≥2
-  labeled target batteries. sel_degenerate=1.000 for all scratch rows (inherited from FULL cfg).
+- Read `Comment Prof/Round 8 Advisor Comment.txt` (29 lines, unmodified, mtime checked): Round 7B
+  ACCEPTED; three binding cautions (no 2-cell overclaim; disclose FT-vs-scratch budgets; CORRECT
+  CS2_21 FULL-R² → positive 0.26); Round 8 = frequency-domain, 3 EIS representations, nested LOBO,
+  fold-internal preprocessing, EIS consistency pre-check before model development; AE/complex-
+  architecture ban reiterated; fusion deferred to Round 9. Transcribed as R8-C1 in
+  `advisor_directives.md` (original untouched).
+- Created `advisor_rounds/round_08_record.md` (status PLANNING, required-items table incl. the
+  three cautions and the EIS pre-check).
+- R7-C6 pruning completed earlier this session (commit 88442da): SCRATCH-1 arm cut
+  (SCRATCH_ARMS=(2,3), rows 720→480), full_cfg clean-preference, pruned cache file;
+  smoke run (`phase7b_prune_smoke.log`) exited 0 — torch.cuda unavailable on the Capi box, so the
+  probe printed the device guard and skipped; GPU re-check owed on Dom's machine in Round 8.
+- R7B report links fixed (commit 9c1d686): all 12 repointed to resolvable commit 2a1b016 and
+  HTTP-200 tested via raw.githubusercontent.com; content cross-checked against report numbers.
 
 ### Unresolved
 
-- Draft `round_07b_report_to_advisor.md` (both checks, wording = target-BATTERY efficiency only,
-  fallback-rate disclosure per R6-C4) → Dom converts to PDF in Antigravity.
-- GitHub warns `phase7_preds_dump_full.csv` now >50 MB (62.6 MB) — consider git-lfs or trimming
-  before it blocks pushes.
-- Round 8 (frequency-domain, R7-C6.3) starts only after advisor reviews the 7B report.
+- Draft the Round 8 PAEV plan: (0) EIS consistency pre-check design; (1)–(3) the three
+  representations under nested LOBO with fold-internal preprocessing. Dom approves before any run.
+- CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted (thesis + future
+  reports).
+- GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA).
 
 ### Files changed (this session)
 
-- `Autoencoder/round7_stage2/phase7_learning_curve.py` (SCRATCH arm + probe-scratch + fixes),
-  `phase7b_degradation.py`, `phase7b_scratch_vs_ft.py` (new), phase7b CSVs + figures, smoke/probe
-  outputs, `active_experiment.md` (§2).
+- `advisor_directives.md` (R8-C1), `advisor_rounds/round_08_record.md` (new),
+  `Autoencoder/round7_stage2/phase7_learning_curve.py` (pruning), `active_experiment.md` (§1–2).
 
 ### Verification
 
-- 720/720 SCRATCH rows asserted by the script itself (end-of-run assertion, R7B fix guard);
-  cfg of every SCRATCH row verified equal to FULL cfg per (seed, test_cell).
-- Degradation metrics recomputed from the untouched Round 7 dump; smoke cross-check reproduced
-  CPU-probe MAE exactly (seed 42).
+- Advisor comment read once from the original (29 lines); transcription checked against source;
+  original not modified.
+- Pruning verified by structure checks (AST) + compile; fullcfg cache audited (35/40 entries,
+  all deg=True → clean-preference provably no-op on accepted history).
 
 ### First action (next session)
 
-- Draft the Round 7B advisor report from `phase7b_scratch_vs_ft.csv` + `phase7b_per_cell_metrics.csv`
-  (humanize check, A2-B1 wording, target-BATTERY efficiency scope) → hand .md to Dom for Antigravity.
+- Draft the Round 8 PAEV plan, starting with the EIS consistency pre-check
+  (measurements / conditions / SOH labels), then the three representations. Present for approval
+  before any model development.
 
 ## 4. Where we are
 

@@ -501,8 +501,38 @@ awaiting submission and advisor review before Stage 2).
   architectures; time-frequency fusion waits for Round 9.
 - Advisor's overall verdict: "the research is progressing in the right direction."
 
-*Last updated: 2026-12-07 — R7-C6 appended (Round 7 review: 2 checks before closure; Round 8
-gated behind them; AE/complex-architecture ban reiterated).*
+### R8-C1: Round 7B acceptance + Round 8 launch (Source: `Comment Prof/Round 8 Advisor Comment.txt`, received 2026-12-11, 29 lines, unmodified)
+
+- **Round 7B ACCEPTED.** Advisor's verdict: the results "provide useful evidence that warm
+  fine-tuning can outperform training from scratch when two or three labeled target batteries
+  are available, with a clearer advantage in the three-cell case"; the degradation-trend
+  analysis "shows that the model captures meaningful SOH variations rather than simply
+  producing flat predictions."
+- **Three reporting cautions (binding):**
+  1. The improvement with two labeled batteries is relatively small — do NOT overstate the
+     transfer-learning advantage.
+  2. Disclose clearly the differences in model-selection and training budgets between warm
+     fine-tuning and from-scratch (R7-C6.1 disclosure duty carries into the thesis).
+  3. CORRECT the FULL-reference R² statement for CS2_21: it is POSITIVE (0.26), not negative.
+- **Round 8: Frequency-Domain SOH Estimation** — exactly three representations:
+  1. Raw EIS features.
+  2. PCA-reduced EIS features.
+  3. Physically meaningful impedance features.
+- **Pre-model check (new, before any model development):** verify the consistency of the EIS
+  measurements, measurement conditions, and corresponding SOH labels.
+- **Main objective:** determine whether frequency-domain features provide reliable SOH
+  information under unseen-battery evaluation.
+- **Protocol:** nested LOBO maintained; ALL preprocessing, scaling, PCA fitting, and feature
+  selection exclusively within the appropriate training folds; model selection and final
+  training use consistent preprocessing.
+- **Bans reiterated:** no return to autoencoder optimisation; no complex model architectures;
+  time-frequency fusion deferred to Round 9.
+- Advisor's closing: "Good progress. Please proceed with Round 8."
+
+*Last updated: 2026-12-11 — R8-C1 appended (Round 7B accepted with 3 reporting cautions incl.
+CS2_21 FULL-R2 correction; Round 8 frequency-domain launched; EIS consistency check precedes
+model development; AE/complex-architecture ban + nested LOBO + fold-internal preprocessing
+reiterated).*
 
 **Source verification (2026-11-13):** both originals read and checked against this section —
 `Comment Prof/Round 6B Advisor Comment.txt` (two letters: calibration closure + roadmap
