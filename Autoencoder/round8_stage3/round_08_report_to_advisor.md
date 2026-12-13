@@ -29,8 +29,8 @@ We audited all 887 impedance spectra of B0005/B0006/B0007/B0018 directly from th
   the declared sweep range 0.1 Hz–5 kHz. We use a declared nominal grid and label it as an
   assumption everywhere; this is a dataset limitation, not a processing choice.
 
-Pre-check report: [precheck_report.md](…PRECHECK…) · labeled row set:
-[eis_soh_886.csv](…ROWS…)
+Pre-check report: [precheck_report.md](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/precheck_report.md) · labeled row set:
+[eis_soh_886.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/eis_soh_886.csv)
 
 ## 2. The three frequency representations (your list, unchanged)
 
@@ -70,9 +70,9 @@ campaign — while all three frequency arms go negative there. This is consisten
 campaign split: impedance spectra do not transfer across the two measurement campaigns as
 cleanly as discharge-behavior features do.
 
-Matched table: [step4b_matched_880_results.csv](…MATCHED…) · per-battery and cycle-block
-slices: [step5_slices_results.csv](…SLICES…) · mean/median summary:
-[step_summary_mean_median.csv](…MEANMED…)
+Matched table: [step4b_matched_880_results.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step4b_matched_880_results.csv) · per-battery and cycle-block
+slices: [step5_slices_results.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step5_slices_results.csv) · mean/median summary:
+[step_summary_mean_median.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step_summary_mean_median.csv)
 
 ## 4. Verdict — a documented negative result for time–frequency fusion
 
@@ -91,7 +91,7 @@ the evidence supports:
 
 **Recommendation:** do not proceed to time–frequency fusion in Round 9 on this evidence;
 retain the time-domain model as the primary estimator. Full reasoning:
-[step6_verdict.md](…VERDICT…) · per-arm summary: [step6_arm_summary.csv](…ARMS…)
+[step6_verdict.md](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step6_verdict.md) · per-arm summary: [step6_arm_summary.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step6_arm_summary.csv)
 
 ## 5. Disclosures
 
@@ -112,4 +112,4 @@ retain the time-domain model as the primary estimator. Full reasoning:
   quoted; no CS2 numbers are used in this round's claims.
 
 Verification scripts that recompute every number in this report from the stored prediction
-files: [verify_step4b.py](…VERIFY…) and [verify_all_steps.py](…VERIFY2…) — all checks pass.
+files: [verify_step4b.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/verify_step4b.py) and [verify_all_steps.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/verify_all_steps.py) — all checks pass.
