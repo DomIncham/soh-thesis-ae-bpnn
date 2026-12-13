@@ -35,20 +35,25 @@ the real files this session; scripts: `precheck_step0.py`, `precheck_step0b.py`,
 
 Capacity source: `NASA_Capacity_Data.csv` (636 discharge records; cycles 2..614
 non-contiguous). Causal backward mapping (a capacity record must precede the impedance
-cycle; no future information), tolerance in raw .mat cycle-index units:
+cycle; no future information), tolerance in raw .mat cycle-index units.
+**Correction (2026-12-13):** the first merge_asof tolerance table contained an unreliable
+row; superseded by a direct distance computation (`check_tol.py`). Measured distance
+distribution (EIS cycle − nearest preceding capacity cycle): **dist 1 = 452, dist 2 = 25,
+dist 3 = 409, no predecessor = 1**. Therefore:
 
 | Tolerance | Matched | Retention | note |
 |---|---|---|---|
-| exact (0) | 452 | 50.96% | matches the historical ~51% figure |
-| 1 | 477 | 53.78% | |
-| 2 | 886 | 99.89% | NASA pattern: impedance index ≈ discharge index + 2 |
-| 3/5/10 | 886 | 99.89% | no further gain |
+| ≤ 1 | 452 | 50.96% | matches the historical ~51% figure |
+| ≤ 2 | 477 | 53.78% | |
+| ≤ 3 | 886 | 99.89% | full retention; 409 labels use a 3-cycle-old capacity |
+| > 3 | 886 | — | no further gain |
 
-- 887th spectrum unmatched at any tolerance (1 spectrum; disclosed as fallback 0.11%).
-- **Decision recorded:** Round 8 uses the raw .mat cycle-index mapping with **tolerance = 2**
-  (causal, 99.89% retention, 1-spectrum fallback disclosed). The earlier "~51% at
-  tolerance=1" figure came from the interpolation-grid cycle numbering, not raw indices —
-  both numberings are now documented to prevent cross-round confusion.
+- 887th spectrum unmatched at any tolerance (fallback 0.11%, disclosed).
+- **Decision recorded:** Round 8 primary label set = **tolerance ≤ 3 (886 rows, 99.89%,
+  causal)**, with `LabelDist` stored per row in `eis_soh_886.csv`; sensitivity subset =
+  dist ≤ 2 (477 fresh-label rows) if label staleness needs checking. The earlier
+  "~51% at tolerance=1" figure came from the interpolation-grid cycle numbering — both
+  numberings documented to prevent cross-round confusion.
 
 ## 0.4 Frequency grid
 

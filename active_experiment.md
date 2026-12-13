@@ -76,11 +76,19 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   Kept in both arms, no exclusion — reported, not dropped.
 - 0.4 closed: NASA never published per-point frequency (README.txt verified) → dataset
   limitation; disclose-and-proceed + optional advisor question in R8 report.
+- 0.1b rebuild DONE: `eis_raw48_dataset.csv` (887×99, raw Battery_impedance Re/Im 48 pts)
+  + verification layer1 = re-extracted Rectified matches NASA's own `NASA_Impedance_Data.csv`
+  **34,593/34,593 rows, max diff 5e-16 (PASS)** → extraction pipeline trusted; layer2 raw
+  all-finite, Re/Rct relationship stored as property (`precheck_raw_consistency.csv`).
+- 0.3 CORRECTED: the merge_asof tolerance table had an unreliable row; superseded by direct
+  distance computation (dist {1:452, 2:25, 3:409, none:1}) → primary label set = **tol≤3 →
+  886 rows (99.89%, causal, LabelDist per-row in `eis_soh_886.csv`)**; sensitivity subset
+  dist≤2 = 477. SOH_pct = Capacity_Ah/2.0×100. Files: `eis_raw48_dataset.csv`,
+  `eis_soh_886.csv`, `check_tol.py`, `fix_labeldist.py`, `build_raw48_dataset.py`.
 
 ### Unresolved
 
-- 0.1b rebuild of the 48-pt Battery_impedance modeling dataset (Step 1 pre-work).
-- Steps 1–6 of the approved plan (not started).
+- Steps 1–6 of the approved plan (not started; 0.1b dataset ready as Step 1 input).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 

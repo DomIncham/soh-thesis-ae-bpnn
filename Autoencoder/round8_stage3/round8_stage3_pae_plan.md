@@ -7,9 +7,9 @@ Step status tracker (updated as work progresses):
 | Step | Status | Evidence |
 |---|---|---|
 | 0.1 Measurements audit | **DONE** (fallback 0.00%; Re/Rct complete; A6 divergence 52/887 = 5.86% disclosed) | `precheck_report.md` + `precheck_spectra_*.csv` |
-| 0.1b Raw-array rebuild + verify (Battery_impedance 48 pts) | AUDIT DONE; rebuild pending (Step 1 pre-work) | `precheck_spectra_raw.csv` |
+| 0.1b Raw-array rebuild + verify (Battery_impedance 48 pts) | **DONE** — layer1: re-extracted rect matches NASA CSV 34,593/34,593 (max diff 5e-16, PASS) → pipeline trusted; layer2 raw all-finite; `eis_raw48_dataset.csv` (887×99) built | `eis_raw48_dataset.csv`, `precheck_raw_consistency.csv` |
 | 0.2 Conditions | **DONE** (24 °C all; monotonic 887/887; campaign dates measured) | `precheck_monotonic.csv` |
-| 0.3 SOH label mapping re-verify | **DONE** (raw-index mapping tol=2 → 886/887 = 99.89%, causal; tol table in `precheck_tolerance.csv`) | `precheck_tolerance.csv` |
+| 0.3 SOH label mapping re-verify | **DONE (corrected)** — direct distance computation: dist {1:452, 2:25, 3:409, none:1}; primary set = tol≤3 → **886 rows (99.89%, causal, LabelDist stored)**; sensitivity subset dist≤2 = 477 | `eis_soh_886.csv`, `check_tol.py` |
 | 0.4 Frequency grid disclosure | **DONE** (0.1 Hz–5 kHz nominal 39 pts; NASA never published per-point freq — dataset limitation) | README.txt + probe |
 | 1 Raw EIS features | NOT STARTED | — |
 | 2 PCA-reduced EIS | NOT STARTED | — |
