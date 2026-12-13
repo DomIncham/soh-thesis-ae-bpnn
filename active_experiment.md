@@ -59,48 +59,44 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 8 comment processed, 2026-12-11)
+### Completed (Round 8 PAEV plan drafted, 2026-12-13)
 
-- Read `Comment Prof/Round 8 Advisor Comment.txt` (29 lines, unmodified, mtime checked): Round 7B
-  ACCEPTED; three binding cautions (no 2-cell overclaim; disclose FT-vs-scratch budgets; CORRECT
-  CS2_21 FULL-R² → positive 0.26); Round 8 = frequency-domain, 3 EIS representations, nested LOBO,
-  fold-internal preprocessing, EIS consistency pre-check before model development; AE/complex-
-  architecture ban reiterated; fusion deferred to Round 9. Transcribed as R8-C1 in
-  `advisor_directives.md` (original untouched).
-- Created `advisor_rounds/round_08_record.md` (status PLANNING, required-items table incl. the
-  three cautions and the EIS pre-check).
-- R7-C6 pruning completed earlier this session (commit 88442da): SCRATCH-1 arm cut
-  (SCRATCH_ARMS=(2,3), rows 720→480), full_cfg clean-preference, pruned cache file;
-  smoke run (`phase7b_prune_smoke.log`) exited 0 — torch.cuda unavailable on the Capi box, so the
-  probe printed the device guard and skipped; GPU re-check owed on Dom's machine in Round 8.
-- R7B report links fixed (commit 9c1d686): all 12 repointed to resolvable commit 2a1b016 and
-  HTTP-200 tested via raw.githubusercontent.com; content cross-checked against report numbers.
+- Drafted `advisor_rounds/round_08_pae_plan.md` (DRAFT, awaiting Dom approval): Step 0
+  EIS consistency pre-check (0.1 measurements / 0.2 conditions / 0.3 SOH labels /
+  0.4 frequency grid), Steps 1–3 = the three representations (raw EIS / PCA-reduced /
+  physical impedance features) under nested LOBO + fold-internal preprocessing,
+  4-Rule table, fallback-rate + three R7B cautions carried.
+- Grounding probes run before drafting (read-only, real files): B0005.mat impedance
+  struct has NO `freq` field (only Battery_impedance 48 pts, Rectified_Impedance 39 pts,
+  Re, Rct scalars); EIS_Verified_Dataset.csv = 34,593 rows / 887 spectra with
+  nominal-ASSUMED frequency grid; NCA/NCM EIS companion zip has only 1 representative
+  cell per condition → LOBO impossible there ⇒ Round 8 scope = NASA 4 cells (documented
+  in plan as measured feasibility, not assumption).
 
 ### Unresolved
 
-- Draft the Round 8 PAEV plan: (0) EIS consistency pre-check design; (1)–(3) the three
-  representations under nested LOBO with fold-internal preprocessing. Dom approves before any run.
-- CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted (thesis + future
-  reports).
-- GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA).
+- Dom approval of the Round 8 PAEV plan before any execution (Step 0 first).
+- CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted.
+- GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA);
+  not needed for Round 8 CPU regressors unless a step needs GPU (flagged in plan).
+- Open limitation: per-point measured EIS frequency unknown (open item awaiting
+  dataset-author/advisor decision; plan discloses it instead of assuming).
 
 ### Files changed (this session)
 
-- `advisor_directives.md` (R8-C1), `advisor_rounds/round_08_record.md` (new),
-  `Autoencoder/round7_stage2/phase7_learning_curve.py` (pruning), `active_experiment.md` (§1–2).
+- `advisor_rounds/round_08_pae_plan.md` (new), `active_experiment.md` (§2).
 
 ### Verification
 
-- Advisor comment read once from the original (29 lines); transcription checked against source;
-  original not modified.
-- Pruning verified by structure checks (AST) + compile; fullcfg cache audited (35/40 entries,
-  all deg=True → clean-preference provably no-op on accepted history).
+- .mat probe executed with the project Python (scipy): field list printed from the real
+  file; freq-absence verified directly, not recalled from notes.
+- Zip contents listed + description file read from the archive.
+- EIS_Verified_Dataset.csv header + row count read directly.
 
 ### First action (next session)
 
-- Draft the Round 8 PAEV plan, starting with the EIS consistency pre-check
-  (measurements / conditions / SOH labels), then the three representations. Present for approval
-  before any model development.
+- Dom reviews/approves (or amends) `advisor_rounds/round_08_pae_plan.md`; on approval,
+  execute Step 0 (EIS consistency pre-check) under PAEV with per-step commit/push.
 
 ## 4. Where we are
 
