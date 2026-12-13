@@ -38,10 +38,13 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
   (1) do not overstate the small 2-battery improvement; (2) disclose FT-vs-scratch
   model-selection/training budget differences; (3) CORRECT CS2_21 FULL-reference R² — positive
   0.26, not negative
-- Current work phase: Round 8 EXECUTION — Step 0 (EIS consistency pre-check) in progress;
-  plan APPROVED 2026-12-13 (`Autoencoder/round8_stage3/round8_stage3_pae_plan.md`), 0.1b
-  DECIDED: raw arm = Battery_impedance 48 pts, Rectified = labelled calibrated comparison
-- Current blocker: none — executing Step 0
+- Current work phase: Round 8 EXECUTION — Steps 0–3 DONE (pre-check PASS; three frequency
+  representations run under nested LOBO on the 886-row set); Steps 4–6 pending
+- Current objective: complete Steps 4–6 of the approved plan (`Autoencoder/round8_stage3/
+  round8_stage3_pae_plan.md`): TD baseline re-run on the same 886 rows/folds/seeds →
+  per-battery + cycle-block evidence → justified representation choice for Round 9 fusion
+  (or documented negative result)
+- Current blocker: none
 - Round 7B key result (accepted): warm FT beats scratch at 2–3 labeled batteries (clearer at 3);
   report wording must not overstate the 2-cell case (R8-C1 caution 1)
 - Roadmap position: Round 8 frequency-domain → Stage 4 Round 9 time-frequency fusion → Stage 5
