@@ -542,3 +542,17 @@ detail folded in: Stage 1 must retain L0 zero-shot and the unlabeled affine alig
 references; each method in the Stage 1 table states whether target labels are used and
 whether NN weights are updated; the matched table carries MAE, RMSE, R2, labeled-cell count,
 and weights-updated flag. Decision-point wording (Stages 2-5) matches the PDF.
+
+## R8 plan cross-check (appended 2026-12-13 — working note, not advisor text)
+
+Round 8 PAEV plan drafted at `Autoencoder/round8_stage3/round8_stage3_pae_plan.md`
+(DRAFT, awaiting Dom's approval) — moved from `advisor_rounds/` on Dom's instruction
+because the roadmap defines Round 8 = Stage 3. Both source originals re-read this session
+(Round 8 comment + roadmap PDF). Steps 0-6 each cross-checked against R8-C1 and Stage 3:
+Steps 1-3 = the three representations; Step 4 = matched comparison vs the current
+time-domain estimator (roadmap Stage 3 requirement); Step 5 = per-battery help/fail
+evidence with mean+median reporting (research rules); Step 6 = justified choice of ONE
+frequency representation for Round 9 fusion, or documented negative result (Stage 3
+decision point allows it). Data feasibility grounded by direct probes: NASA .mat has no
+per-point frequency field; NCA/NCM EIS companion has only one representative cell per
+condition (LOBO impossible) → Round 8 scope = NASA 4 cells.

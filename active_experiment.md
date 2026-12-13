@@ -59,13 +59,16 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 8 PAEV plan drafted, 2026-12-13)
+### Completed (Round 8 / Stage 3 PAEV plan drafted + moved, 2026-12-13)
 
-- Drafted `advisor_rounds/round_08_pae_plan.md` (DRAFT, awaiting Dom approval): Step 0
-  EIS consistency pre-check (0.1 measurements / 0.2 conditions / 0.3 SOH labels /
-  0.4 frequency grid), Steps 1–3 = the three representations (raw EIS / PCA-reduced /
-  physical impedance features) under nested LOBO + fold-internal preprocessing,
-  4-Rule table, fallback-rate + three R7B cautions carried.
+- Read both originals unmodified: `Round 8 Advisor Comment.txt` (29 lines) and
+  `Dom_Research_Roadmap_After_Round6.pdf` — Stage 3 = Round 8 (frequency-domain SOH
+  branch), incl. its decision point and the standing research rules.
+- Plan moved per Dom's instruction to `Autoencoder/round8_stage3/round8_stage3_pae_plan.md`
+  and rewritten as Steps 0–6 with a per-step cross-check table (comment ↔ Stage 3):
+  Step 4 = matched TD comparison (roadmap requirement, added), Step 5 = per-battery
+  help/fail + mean+median (added), Step 6 = justified choice of ONE representation for
+  Round 9 fusion or documented negative result (added). DRAFT awaiting Dom approval.
 - Grounding probes run before drafting (read-only, real files): B0005.mat impedance
   struct has NO `freq` field (only Battery_impedance 48 pts, Rectified_Impedance 39 pts,
   Re, Rct scalars); EIS_Verified_Dataset.csv = 34,593 rows / 887 spectra with
@@ -84,7 +87,9 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Files changed (this session)
 
-- `advisor_rounds/round_08_pae_plan.md` (new), `active_experiment.md` (§2).
+- `Autoencoder/round8_stage3/round8_stage3_pae_plan.md` (moved from `advisor_rounds/`
+  + rewritten to Steps 0–6 with cross-check table), `advisor_directives.md`
+  (R8 plan cross-check note appended), `active_experiment.md` (§2).
 
 ### Verification
 
@@ -95,8 +100,9 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### First action (next session)
 
-- Dom reviews/approves (or amends) `advisor_rounds/round_08_pae_plan.md`; on approval,
-  execute Step 0 (EIS consistency pre-check) under PAEV with per-step commit/push.
+- Dom reviews/approves (or amends) `Autoencoder/round8_stage3/round8_stage3_pae_plan.md`;
+  on approval, execute Step 0 (EIS consistency pre-check) under PAEV with per-step
+  commit/push.
 
 ## 4. Where we are
 

@@ -1,0 +1,123 @@
+# Round 8 / Stage 3 PAEV Plan — Frequency-Domain SOH Branch (DRAFT for Dom's approval)
+
+Status: DRAFT — awaiting Dom's approval. No Round 8 execution before approval (PAEV).
+Location: `Autoencoder/round8_stage3/` (moved from `advisor_rounds/` on Dom's instruction,
+2026-12-13; roadmap defines Round 8 = **Stage 3**).
+Sources (both originals read this session):
+
+- `Comment Prof and Report/Comment Prof/Round 8 Advisor Comment.txt` (2026-12-11, unmodified)
+- `Comment Prof and Report/Comment Prof/Dom_Research_Roadmap_After_Round6.pdf` — Stage 3
+  (Round 8 — Frequency-Domain SOH Branch) + Research Rules for All Remaining Stages
+- `advisor_directives.md` R8-C1 transcription
+
+Verified grounding (2026-12-13, real probes):
+
+- `B0005.mat` impedance struct has **no `freq` field**: per spectrum only
+  `Battery_impedance` (48 complex points), `Rectified_Impedance` (39 points),
+  `Re`, `Rct` (scalars), current arrays (48), `ambient_temperature`, `time`.
+- `eis_verify/EIS_Verified_Dataset.csv` = 34,593 rows / 887 spectra with
+  `Freq_nominal_assumed_Hz` — a **nominal assumed grid**, not measured frequencies.
+- NCA/NCM EIS companion zip: EIS for only **one representative cell per condition**
+  (own description file) → battery-wise LOBO impossible there; CALCE `.txt` has no EIS.
+  ⇒ Round 8 scope = NASA dataset (B0005/B0006/B0007/B0018) — measured feasibility, not assumption.
+
+## Objective (Stage 3 wording)
+
+Determine whether frequency-domain information provides **complementary degradation
+information beyond the current time-domain features**, under unseen-battery evaluation.
+
+## Step ↔ source cross-check (every step maps to the comment and/or Stage 3)
+
+| Step | Round 8 comment (2026-12-11) | Stage 3 roadmap |
+|---|---|---|
+| 0. Pre-check (measurements / conditions / SOH labels) | "Before model development, please verify the consistency of the EIS measurements, measurement conditions, and corresponding SOH labels" | Research rules: nothing fitted on held-out battery — pre-check is audit only, no fitting |
+| 1. Raw EIS features | representation 1 | "Evaluate raw EIS inputs" |
+| 2. PCA-reduced EIS | representation 2 + "PCA fitting… exclusively within the appropriate training folds" | "PCA-reduced EIS features"; "Fit PCA, scalers, and all feature-selection steps only inside the training folds" |
+| 3. Physical impedance features | representation 3 | "a compact set of physically meaningful impedance features" |
+| 4. **TD matched comparison** (NEW vs earlier draft) | objective: "reliable SOH information under unseen-battery evaluation" | "Compare frequency-only performance with the current time-domain estimator using matched cells and metrics" |
+| 5. **Per-battery evidence + mean/median** (NEW) | nested LOBO maintained | "Per-battery results showing where frequency information helps and where it fails"; rules: "Report mean and median results together when outliers or unstable folds are present" |
+| 6. **Representation choice for fusion** (NEW) | fusion deferred to Round 9 | "A justified choice of one frequency-domain representation for fusion"; decision point: fuse only if non-redundant; **a documented negative result is acceptable** |
+
+## 4-Rule check
+
+| Rule | Application here |
+|---|---|
+| Do not assume — compare | 3 representations + TD baseline compared under one identical protocol; no claim without measurement |
+| PCA variance ≠ SOH relevance | PCA-EIS (rep. 2) is tested, not assumed better; physical features (rep. 3) are the counter-hypothesis |
+| No proxy leakage | No discharge-duration/cycle-number-style features in EIS feature sets |
+| Forbidden claims | No AE optimisation, no complex architectures, no fusion in Round 8, no novelty overclaim |
+
+## Step 0 — EIS consistency pre-check (advisor-mandated, BEFORE model development)
+
+Deliverable: `Autoencoder/round8_stage3/precheck_report.md` + CSV evidence, fallback rate recorded.
+
+- **0.1 Measurements:** per-spectrum point counts (48 complex vs 39 rectified), missing/NaN
+  audit, |Z|>0 sanity, Re(Z) ordering sanity, cross-battery comparability of spectra;
+  count any spectrum excluded and why (fallback-rate duty).
+- **0.2 Conditions:** `ambient_temperature` and `time` per impedance cycle; timestamp
+  monotonicity per battery (A4 verified once in Round 2 — re-run cheaply on the verified CSV).
+- **0.3 SOH labels:** EIS-cycle → nearest-discharge-capacity mapping re-verified against
+  `verify_eis_capacity_mapping.py` logic; label distribution per battery; tolerance stated
+  explicitly; B0018 known amplitude-shift issue documented.
+- **0.4 Frequency grid:** document the nominal-assumed grid and the measured-frequency gap
+  as an open limitation; state how each representation handles it (raw/PCA = grid-index
+  features; physical = Re, Rct + frequency-free descriptors).
+
+Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4.
+
+## Steps 1–3 — the three frequency representations
+
+- **Step 1 (raw EIS):** features from measured points only (Re/Im at the nominal grid, from
+  the Round 2 verified dataset). **Step 2 (PCA-EIS):** PCA fitted inside each training fold;
+  component count selected fold-internally. **Step 3 (physical):** frequency-free descriptors —
+  Re (ohmic), Rct (charge-transfer), |Z| summary statistics, Nyquist-arc descriptors computable
+  without exact frequencies.
+- Protocol for all: nested LOBO with rotated battery-wise validation (R5-C1), same
+  unseen-battery discipline as the time-domain branch; all scaling/PCA/feature selection
+  fold-internal; model selection and final training use consistent preprocessing; simple
+  regressors only (RF/GB/XGB-class, as in prior rounds).
+- Matched discipline (research rules): identical cells, seeds, and row sets whenever a
+  quantitative comparison is made; mean and median reported together.
+
+## Step 4 — Matched comparison vs the current time-domain estimator
+
+- Time branch = the current proxy-audited TD feature set (Stage 4 requirement: this same
+  set is the Round 9 fusion partner — choose the exact frozen TD feature set now).
+- Same nested LOBO folds, same cells, same seeds, same row sets, same metrics
+  (MAE/RMSE/R²); table: TD-only vs each frequency representation.
+
+## Step 5 — Per-battery evidence and stability
+
+- Per-battery table: where frequency information helps and where it fails (B0006/B0018
+  known problem cells get explicit attention).
+- Pooled mean AND median; fold-level values shown whenever spread is non-trivial.
+
+## Step 6 — Justified representation choice + Round 8 verdict
+
+- Select ONE frequency representation for Round 9 fusion, with written justification, or
+  document a negative result (acceptable per roadmap).
+- Explicit redundancy/complementarity check vs the TD branch (e.g. error correlation,
+  per-battery complementarity) — this is the Stage 3 decision point; fusion proceeds only
+  if non-redundant.
+
+## Standing requirements applied to every step
+
+- Fallback-rate disclosure (R6-C4) in every result table.
+- Preserve row-set, unit, protocol, feature-set, proxy labels next to every metric.
+- Ablation-log entry per step; commit+push verified work with explicit paths.
+- Report = compact progression format (R6-C5); three R7B cautions respected — no 2-cell
+  overclaim, disclose model-selection/training budgets, correct CS2_21 FULL-R² to
+  positive 0.26 wherever quoted.
+
+## Risks / open items
+
+1. Per-point measured frequency unknown (verified above) — limits interpretation of
+   rep. 3 features; disclosed as limitation, not silently fixed by assumption.
+2. ~887 spectra over 4 batteries → few outer folds; per-fold numbers always reported.
+3. GPU probe owed (R7-C6 pruning) — not needed for CPU regressors; flag if a step needs
+   Dom's GPU.
+
+## Execution order
+
+0 → 1 → 2 → 3 → 4 → 5 → 6 → compact report draft → commit/push per verified step.
+Dom approves this plan (or amends) before Step 0 runs.
