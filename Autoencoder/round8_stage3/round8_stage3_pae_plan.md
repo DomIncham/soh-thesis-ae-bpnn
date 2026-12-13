@@ -11,7 +11,7 @@ Step status tracker (updated as work progresses):
 | 0.2 Conditions | **DONE** (24 °C all; monotonic 887/887; campaign dates measured) | `precheck_monotonic.csv` |
 | 0.3 SOH label mapping re-verify | **DONE (corrected)** — direct distance computation: dist {1:452, 2:25, 3:409, none:1}; primary set = tol≤3 → **886 rows (99.89%, causal, LabelDist stored)**; sensitivity subset dist≤2 = 477 | `eis_soh_886.csv`, `check_tol.py` |
 | 0.4 Frequency grid disclosure | **DONE** (0.1 Hz–5 kHz nominal 39 pts; NASA never published per-point freq — dataset limitation) | README.txt + probe |
-| 1 Raw EIS features | NOT STARTED | — |
+| 1 Raw EIS features | **DONE** (2026-12-13) — nested LOBO, RF/GBR fold-internal selection, 3 seeds; per-fold R²: B0005 0.188 / B0006 0.585 / B0007 0.360 / B0018 −0.788; pooled MAE 6.02 / RMSE 7.39 / R² 0.392; fallback 0.00% | `step1_raw_eis_lobo_results.csv`, `step1_raw_eis_lobo_preds.npz` |
 | 2 PCA-reduced EIS | NOT STARTED | — |
 | 3 Physical impedance features | NOT STARTED | — |
 | 4 TD matched comparison | NOT STARTED | — |

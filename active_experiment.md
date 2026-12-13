@@ -86,9 +86,24 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   dist≤2 = 477. SOH_pct = Capacity_Ah/2.0×100. Files: `eis_raw48_dataset.csv`,
   `eis_soh_886.csv`, `check_tol.py`, `fix_labeldist.py`, `build_raw48_dataset.py`.
 
+### Completed (Round 8 Step 1 raw-EIS LOBO executed, 2026-12-13)
+
+- Step 1 run on the 886-row set (`step1_raw_eis_lobo.py`): nested LOBO, fold-internal
+  StandardScaler + candidate selection (RF 2 cfg / GBR 2 cfg, inner rotated battery-wise
+  validation), final refit 3 seeds (42/7/2026) averaged. Fallback rate 0.00% (no exclusions).
+- **Per-fold R²: B0005 0.188 / B0006 0.585 / B0007 0.360 / B0018 −0.788**; pooled
+  MAE 6.02 / RMSE 7.39 / **R² 0.392**; per-fold MAE mean 6.80 / median 6.15, R² mean 0.086 /
+  median 0.274. Inner-val vs test MAE: test is LOWER than inner-val in 3 folds (selection
+  was conservative) but B0018 test is much WORSE (9.89 vs 5.69) — model selection does not
+  transfer to the campaign-split battery.
+- Interpretation (honest): raw EIS alone is weak under unseen-battery evaluation —
+  consistent with the Round 3 finding that EIS-only fails unseen batteries; B0018 collapse
+  aligns with the campaign-split confound (Step 5 will quantify). Evidence:
+  `step1_raw_eis_lobo_results.csv` + `step1_raw_eis_lobo_preds.npz`.
+
 ### Unresolved
 
-- Steps 1–6 of the approved plan (not started; 0.1b dataset ready as Step 1 input).
+- Steps 2–6 of the approved plan (Step 2 PCA-reduced EIS next, same protocol/folds/seeds).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
