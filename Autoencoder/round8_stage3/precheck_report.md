@@ -15,8 +15,9 @@ the real files this session; scripts: `precheck_step0.py`, `precheck_step0b.py`,
   `precheck_spectra_raw.csv` / `precheck_spectra_rect.csv`).
 - **A6 raw-vs-rectified divergence (labelled comparison, NOT a fallback):** |Z| correlation
   over the first 39 points: median = 0.9373, but **52 spectra fall below 0.5**
-  (5.86%) — they form a contiguous block at cycles ~40–82 of B0005, B0006 and B0007
-  (B0018 has none); worst cases: B0006 cycle 68 (corr 0.005), where raw |Z| ≈ 0.16–0.37 Ω
+  (5.86%) — they form a contiguous block at **raw .mat cycle positions 41–83** (odd
+  positions; 1-based numbering per NASA CSV) of B0005, B0006 and B0007
+  (B0018 has none); worst cases: B0006 cycle 69 (corr 0.005), where raw |Z| ≈ 0.16–0.37 Ω
   vs rectified |Z| ≈ 0.06–0.09 Ω. These are spectra where NASA's "calibrated and smoothed"
   step materially reshapes the spectrum. Disclosed per the fallback-rate duty; they are
   kept in both arms (no exclusion) — the divergence is a property to be reported, not
