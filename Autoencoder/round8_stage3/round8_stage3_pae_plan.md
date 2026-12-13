@@ -1,6 +1,22 @@
-# Round 8 / Stage 3 PAEV Plan — Frequency-Domain SOH Branch (DRAFT for Dom's approval)
+# Round 8 / Stage 3 PAEV Plan — Frequency-Domain SOH Branch (APPROVED by Dom, 2026-12-13)
 
-Status: DRAFT — awaiting Dom's approval. No Round 8 execution before approval (PAEV).
+Status: **APPROVED** (Dom, 2026-12-13). Step 0.1b DECIDED: raw arm = `Battery_impedance`
+(48 pts), `Rectified_Impedance` (39 pts) = labelled calibrated comparison.
+Step status tracker (updated as work progresses):
+
+| Step | Status | Evidence |
+|---|---|---|
+| 0.1 Measurements audit | IN PROGRESS | this session |
+| 0.1b Raw-array rebuild + verify (Battery_impedance 48 pts) | IN PROGRESS | this session |
+| 0.2 Conditions (monotonicity re-run; 24 °C + campaign dates verified) | IN PROGRESS / verified | probe 2026-12-13 |
+| 0.3 SOH label mapping re-verify | IN PROGRESS | this session |
+| 0.4 Frequency grid disclosure | DONE (verified 2026-12-13; disclosure text in 0.4 below) | README.txt + probe |
+| 1 Raw EIS features | NOT STARTED | — |
+| 2 PCA-reduced EIS | NOT STARTED | — |
+| 3 Physical impedance features | NOT STARTED | — |
+| 4 TD matched comparison | NOT STARTED | — |
+| 5 Per-battery + mean/median | NOT STARTED | — |
+| 6 Representation choice / verdict | NOT STARTED | — |
 Location: `Autoencoder/round8_stage3/` (moved from `advisor_rounds/` on Dom's instruction,
 2026-12-13; roadmap defines Round 8 = **Stage 3**).
 Sources (both originals read this session):
