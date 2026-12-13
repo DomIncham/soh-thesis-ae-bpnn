@@ -127,6 +127,12 @@ Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4
 
 ## Step 4 — Matched comparison vs the current time-domain estimator
 
+- **Row-set rule (added 2026-12-13 after Step 0):** the frequency arms run on the NEW
+  886-row EIS–SOH set (raw .mat indices, tol=2). Historical TD numbers came from different
+  row sets (interpolation-grid numbering, ~51% EIS-aligned / 636 discharge rows) — they are
+  NOT comparable. The TD baseline must be RE-RUN on the identical 886-row set with the same
+  folds and seeds; any comparison against historical numbers is reported as context only,
+  never as the matched comparison.
 - Time branch = the current proxy-audited TD feature set (Stage 4 requirement: this same
   set is the Round 9 fusion partner — choose the exact frozen TD feature set now).
 - Same nested LOBO folds, same cells, same seeds, same row sets, same metrics
@@ -136,6 +142,13 @@ Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4
 
 - Per-battery table: where frequency information helps and where it fails (B0006/B0018
   known problem cells get explicit attention).
+- **Cycle-block split (added 2026-12-13 after Step 0):** report results per block —
+  cycle ≤ 40 / 40–82 / > 82 — because 52/887 spectra (5.86%) in the 40–82 block show
+  large raw-vs-rectified divergence (Step 0 finding); if the raw and calibrated arms
+  separate in that block, that is a smoothing-effect finding, reported as such (no ground
+  truth exists to call either side "correct").
+- B0018: interpret its anomaly with the measured campaign split (2008-07→08 vs 2008-04→05)
+  as a candidate data-side cause before any model-side explanation.
 - Pooled mean AND median; fold-level values shown whenever spread is non-trivial.
 
 ## Step 6 — Justified representation choice + Round 8 verdict
