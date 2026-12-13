@@ -63,14 +63,15 @@ Deliverable: `Autoencoder/round8_stage3/precheck_report.md` + CSV evidence, fall
   verified uniform across all four batteries (2026-12-13 probe); remaining work: missing/NaN
   audit, |Z|>0 sanity, Re(Z) ordering sanity, cross-battery comparability of spectra;
   count any spectrum excluded and why (fallback-rate duty).
-- **0.1b Raw-array decision (new, must be settled before Step 1):** the verified CSV covers
-  Rectified_Impedance (39 pts) only; the raw `Battery_impedance` (48 pts) is not in the
-  pipeline dataset. Decide and disclose which array defines "raw EIS features" for Step 1 —
-  (i) Rectified_Impedance via the verified CSV (already spot-checked vs
-  `NASA_Impedance_Data.csv`), or (ii) `Battery_impedance` 48-pt rebuilt from the .mat files
-  with the same verification discipline. The A6 rectified-vs-raw comparison
-  (`a6_rect_vs_battery.py`) informs this choice; whichever is chosen, the other is disclosed
-  as an exclusion with the fallback-rate duty.
+- **0.1b Raw-array decision (settled in-principle 2026-12-13, pending Dom's confirmation):**
+  NASA's own data description defines `Battery_impedance` as "computed from raw data" and
+  `Rectified_impedance` as "**calibrated and smoothed**" — so the advisor's "Raw EIS
+  features" (representation 1) must use **`Battery_impedance` (48 pts)**, rebuilt from the
+  .mat files with the Round 2 verification discipline; the verified CSV
+  (`Rectified_Impedance`, 39 pts) becomes the **secondary calibrated comparison**, labelled
+  exactly per NASA's definition. Calling the smoothed array "raw" would repeat the
+  interpolation-naming error (Forbidden #7). The A6 rectified-vs-raw comparison quantifies
+  the gap; both labels are disclosed with the fallback-rate duty.
 - **0.2 Conditions:** temperature already verified = 24 °C constant across all impedance
   cycles of all four batteries (2026-12-13 probe); remaining work: timestamp monotonicity
   re-run on the verified CSV, and **document the B0018 campaign split** (B0005/06/07 measured
@@ -82,11 +83,15 @@ Deliverable: `Autoencoder/round8_stage3/precheck_report.md` + CSV evidence, fall
   explicitly; B0018 known amplitude-shift issue documented.
 - **0.4 Frequency grid:** VERIFIED this session — the nominal grid is
   `logspace(log10(0.1), log10(5000), 39)` = **0.1 Hz → 5 kHz, 39 points**, generated in
-  `build_verified_dataset.py` and explicitly declared "nominal assumption, not measured";
-  no .mat file carries per-point frequencies. State how each representation handles it
-  (raw/PCA = grid-index features; physical = Re, Rct + frequency-free descriptors); this
-  stays an open limitation for the dataset authors/advisor decision (open item from
-  `active_experiment.md` §4), disclosed — never silently assumed.
+  `build_verified_dataset.py` and explicitly declared "nominal assumption, not measured".
+  Cross-check with NASA's own data description (2026-12-13): the published impedance
+  structure never contained a per-point frequency field — only the sweep range
+  "0.1 Hz to 5 kHz" — so this is a **dataset limitation, not an extraction error**;
+  requesting per-point frequencies from the authors is therefore low-yield (still askable
+  via the advisor in the Round 8 report, R3-C8 channel, as a non-blocking note). Each
+  representation handles it as: raw/PCA = grid-index features on the declared nominal
+  grid; physical = Re, Rct + frequency-free descriptors. Disclosed everywhere — never
+  silently assumed.
 
 Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4.
 
@@ -144,8 +149,10 @@ Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4
 3. B0018 campaign split (measured 2008-07→08 vs 2008-04→05 for the others) is a data-side
    batch difference — Step 5 must not attribute the B0018 anomaly to the model without
    checking this confound.
-4. Raw-array choice (0.1b) affects Step 1 feature definition — decided and disclosed
-   before any model run.
+4. Raw-array choice (0.1b): NASA README labels `Battery_impedance` "computed from raw
+   data" and `Rectified_impedance` "calibrated and smoothed" → raw arm = Battery_impedance
+   (needs rebuild + verification); disclosed, decided in-principle, confirmed by Dom
+   before Step 1.
 5. GPU probe owed (R7-C6 pruning) — not needed for CPU regressors; flag if a step needs
    Dom's GPU.
 

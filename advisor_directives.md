@@ -564,3 +564,11 @@ Step 5); nominal grid verified = logspace 0.1 Hz→5 kHz, 39 points, declared as
 in `build_verified_dataset.py`. New plan sub-step 0.1b: verified CSV covers
 Rectified_Impedance only — raw-array choice (48-pt Battery_impedance vs 39-pt Rectified)
 must be settled and disclosed before Step 1.
+Update 2 (2026-12-13): NASA's own data description checked — per-point frequency was
+never part of the published impedance structure (only the declared sweep range 0.1 Hz–
+5 kHz), so the missing-frequency issue is a dataset limitation, not an extraction error;
+asking the authors is low-yield, handled by disclosure + optional non-blocking advisor
+question. Same source settles 0.1b: `Battery_impedance` = "computed from raw data",
+`Rectified_impedance` = "calibrated and smoothed" → the advisor's "Raw EIS features"
+must use Battery_impedance (48 pts, rebuilt + verified); Rectified becomes the labelled
+calibrated comparison — never called raw (Forbidden #7).

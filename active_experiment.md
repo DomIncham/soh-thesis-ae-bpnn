@@ -93,9 +93,13 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 - CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA);
   not needed for Round 8 CPU regressors unless a step needs GPU (flagged in plan).
-- Open limitation: per-point measured EIS frequency unknown (VERIFIED as absent from all
-  four .mat files this session; open item awaiting dataset-author/advisor decision; plan
-  discloses it instead of assuming).
+- NASA's own data description (web-checked 2026-12-13): published impedance structure
+  NEVER contained per-point frequency — only sweep range "0.1 Hz to 5 kHz" → dataset
+  limitation, not extraction error; author request = low-yield, disclose-and-proceed.
+  Same source settles 0.1b: `Battery_impedance` = "computed from raw data",
+  `Rectified_impedance` = "calibrated and smoothed" → raw arm = Battery_impedance (48 pts,
+  rebuild + verify); Rectified = labelled calibrated comparison (never called raw).
+  Plan 0.1b/0.4 updated accordingly; pending Dom's confirmation of 0.1b before Step 1.
 
 ### Files changed (this session)
 
