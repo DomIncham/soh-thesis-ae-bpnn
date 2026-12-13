@@ -145,10 +145,11 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Unresolved
 
-- Dom review of the Round 8 verdict → then draft the compact Round 8 advisor report
-  (R6-C5 format; three R7B cautions respected; disclose the row-set change 886→880 and
-  the negative-result framing honestly).
-- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
+- Dom review of the Round 8 report (`Autoencoder/round8_stage3/round_08_report_to_advisor.md`,
+  links pinned to commit 0063f13, all 10 links HTTP-200 tested via raw.githubusercontent.com,
+  content cross-checked against linked CSVs — TD8 per-fold R² and A6-zone MAE MATCH) →
+  then hand the .md to Antigravity for PDF conversion.
+- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (not quoted in this report).
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
 ### Files changed (this session)
