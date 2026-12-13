@@ -1,0 +1,17 @@
+Arm,TestBattery,Family,Cfg,NComp,MAE,RMSE,R2,n_test
+TD8,B0005,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",,2.3817,2.8887,0.8938,276
+TD8,B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",,3.2273,3.6333,0.8869,276
+TD8,B0007,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",,1.7666,2.1172,0.9172,276
+TD8,B0018,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",,3.6342,5.9879,0.5149,52
+RAW48,B0005,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",,6.1675,7.5244,0.2795,276
+RAW48,B0006,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,5.6643,6.8961,0.5927,276
+RAW48,B0007,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",,4.9497,5.8655,0.3643,276
+RAW48,B0018,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",,9.5533,10.9156,-0.612,52
+PCA48,B0005,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",24.0,5.3166,6.6423,0.4385,276
+PCA48,B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",16.0,5.3474,6.8211,0.6015,276
+PCA48,B0007,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",24.0,4.9186,5.7928,0.38,276
+PCA48,B0018,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",48.0,9.9816,11.6028,-0.8214,52
+PHYS,B0005,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,5.1796,6.2954,0.4956,276
+PHYS,B0006,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",,7.2747,8.8838,0.324,276
+PHYS,B0007,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,3.6378,4.5094,0.6243,276
+PHYS,B0018,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",,8.1192,9.0565,-0.1097,52

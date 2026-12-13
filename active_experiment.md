@@ -124,10 +124,21 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   Step 5 must table. Evidence: `step3_phys_eis_lobo_results.csv`,
   `step3_phys_features_887.csv`, `step3_phys_eis_lobo_preds.npz`, `step3_importance.py`.
 
+- **Step 4 DONE (2026-12-13):** TD-Clean-8 (Clean-6 + t_40_41 + ic_peak_V from
+  `nested_lobo/` CSVs) joined via CapCycle (label-source discharge cycle, causal); 6 rows
+  had NaN ic_peak_V → discarded (fallback 0.68%, disclosed) → row set 880 → **ALL FOUR
+  arms re-run on the identical 880-row set** (matched rule; same RF/GBR grid + seeds).
+  **Matched result: TD8 pooled R² 0.884 / MAE 2.53 — dominates all frequency arms
+  (RAW48 0.430, PCA48 0.470, PHYS 0.453). Per-fold R² TD8: 0.894/0.887/0.917/0.515 —
+  the ONLY arm positive on B0018.** Interpretation: under unseen-battery evaluation the
+  frequency branch provides little beyond TD — the Step 6 decision point will quantify
+  redundancy before any fusion claim; historical BPNN TD numbers remain context only.
+  `verify_step4b.py` recomputed all pooled + per-fold values from the saved npz — ALL PASS.
+
 ### Unresolved
 
-- Steps 4–6 of the approved plan (Step 4: TD baseline re-run on the same 886 rows, folds,
-  seeds — required before any cross-arm matched claim).
+- Steps 5–6 of the approved plan (per-battery + cycle-block tables, then representation
+  choice / verdict — likely a documented negative result for fusion, to be written honestly).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 

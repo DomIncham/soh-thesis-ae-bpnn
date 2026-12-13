@@ -1,0 +1,5 @@
+TestBattery,Family,Cfg,InnerValMAE,MAE,RMSE,R2,n_test
+B0005,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",3.9302,2.3817,2.8887,0.8938,276
+B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",2.3528,3.2273,3.6333,0.8869,276
+B0007,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",2.8654,1.7666,2.1172,0.9172,276
+B0018,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",2.3447,3.6342,5.9879,0.5149,52
