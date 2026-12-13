@@ -10,13 +10,21 @@ Sources (both originals read this session):
   (Round 8 — Frequency-Domain SOH Branch) + Research Rules for All Remaining Stages
 - `advisor_directives.md` R8-C1 transcription
 
-Verified grounding (2026-12-13, real probes):
+Verified grounding (2026-12-13, real probes on ALL FOUR .mat files + the verified CSV):
 
-- `B0005.mat` impedance struct has **no `freq` field**: per spectrum only
-  `Battery_impedance` (48 complex points), `Rectified_Impedance` (39 points),
-  `Re`, `Rct` (scalars), current arrays (48), `ambient_temperature`, `time`.
-- `eis_verify/EIS_Verified_Dataset.csv` = 34,593 rows / 887 spectra with
-  `Freq_nominal_assumed_Hz` — a **nominal assumed grid**, not measured frequencies.
+- **All 4 batteries (B0005/B0006/B0007/B0018)**: impedance struct has **no `freq` field**;
+  per spectrum only `Battery_impedance` (48 complex points), `Rectified_Impedance`
+  (39 points), `Re`, `Rct` (scalars), current arrays (48), `ambient_temperature`, `time`.
+- Spectrum counts: 278 + 278 + 278 + 53 = **887 spectra** (matches the verified CSV exactly).
+- **Conditions verified**: `ambient_temperature` = 24 °C constant in every impedance cycle
+  of all four batteries; measurement dates: B0005/06/07 = 2008-04-18→05-27,
+  **B0018 = 2008-07-07→08-20 (separate campaign)** — a measured, not assumed, explanation
+  candidate for the known B0018 anomaly.
+- `eis_verify/EIS_Verified_Dataset.csv` = 34,593 rows = 887 × 39, built from
+  **Rectified_Impedance only** (`build_verified_dataset.py`), with
+  `Freq_nominal_assumed_Hz` = `logspace(log10(0.1), log10(5000), 39)` — **0.1 Hz → 5 kHz,
+  39 points, explicitly declared "nominal assumption, not measured"**. The 48-point
+  `Battery_impedance` arrays are NOT in this CSV (see Step 0.1b decision).
 - NCA/NCM EIS companion zip: EIS for only **one representative cell per condition**
   (own description file) → battery-wise LOBO impossible there; CALCE `.txt` has no EIS.
   ⇒ Round 8 scope = NASA dataset (B0005/B0006/B0007/B0018) — measured feasibility, not assumption.
@@ -30,7 +38,7 @@ information beyond the current time-domain features**, under unseen-battery eval
 
 | Step | Round 8 comment (2026-12-11) | Stage 3 roadmap |
 |---|---|---|
-| 0. Pre-check (measurements / conditions / SOH labels) | "Before model development, please verify the consistency of the EIS measurements, measurement conditions, and corresponding SOH labels" | Research rules: nothing fitted on held-out battery — pre-check is audit only, no fitting |
+| 0. Pre-check (measurements / conditions / SOH labels; 0.1b raw-array decision) | "Before model development, please verify the consistency of the EIS measurements, measurement conditions, and corresponding SOH labels" | Research rules: nothing fitted on held-out battery — pre-check is audit only, no fitting |
 | 1. Raw EIS features | representation 1 | "Evaluate raw EIS inputs" |
 | 2. PCA-reduced EIS | representation 2 + "PCA fitting… exclusively within the appropriate training folds" | "PCA-reduced EIS features"; "Fit PCA, scalers, and all feature-selection steps only inside the training folds" |
 | 3. Physical impedance features | representation 3 | "a compact set of physically meaningful impedance features" |
@@ -51,17 +59,34 @@ information beyond the current time-domain features**, under unseen-battery eval
 
 Deliverable: `Autoencoder/round8_stage3/precheck_report.md` + CSV evidence, fallback rate recorded.
 
-- **0.1 Measurements:** per-spectrum point counts (48 complex vs 39 rectified), missing/NaN
+- **0.1 Measurements:** per-spectrum point counts (48 complex vs 39 rectified) — already
+  verified uniform across all four batteries (2026-12-13 probe); remaining work: missing/NaN
   audit, |Z|>0 sanity, Re(Z) ordering sanity, cross-battery comparability of spectra;
   count any spectrum excluded and why (fallback-rate duty).
-- **0.2 Conditions:** `ambient_temperature` and `time` per impedance cycle; timestamp
-  monotonicity per battery (A4 verified once in Round 2 — re-run cheaply on the verified CSV).
+- **0.1b Raw-array decision (new, must be settled before Step 1):** the verified CSV covers
+  Rectified_Impedance (39 pts) only; the raw `Battery_impedance` (48 pts) is not in the
+  pipeline dataset. Decide and disclose which array defines "raw EIS features" for Step 1 —
+  (i) Rectified_Impedance via the verified CSV (already spot-checked vs
+  `NASA_Impedance_Data.csv`), or (ii) `Battery_impedance` 48-pt rebuilt from the .mat files
+  with the same verification discipline. The A6 rectified-vs-raw comparison
+  (`a6_rect_vs_battery.py`) informs this choice; whichever is chosen, the other is disclosed
+  as an exclusion with the fallback-rate duty.
+- **0.2 Conditions:** temperature already verified = 24 °C constant across all impedance
+  cycles of all four batteries (2026-12-13 probe); remaining work: timestamp monotonicity
+  re-run on the verified CSV, and **document the B0018 campaign split** (B0005/06/07 measured
+  2008-04-18→05-27; B0018 measured 2008-07-07→08-20) as a measured batch difference — carry
+  it into Step 5's per-battery interpretation of the B0018 anomaly instead of assuming a
+  model-side cause.
 - **0.3 SOH labels:** EIS-cycle → nearest-discharge-capacity mapping re-verified against
   `verify_eis_capacity_mapping.py` logic; label distribution per battery; tolerance stated
   explicitly; B0018 known amplitude-shift issue documented.
-- **0.4 Frequency grid:** document the nominal-assumed grid and the measured-frequency gap
-  as an open limitation; state how each representation handles it (raw/PCA = grid-index
-  features; physical = Re, Rct + frequency-free descriptors).
+- **0.4 Frequency grid:** VERIFIED this session — the nominal grid is
+  `logspace(log10(0.1), log10(5000), 39)` = **0.1 Hz → 5 kHz, 39 points**, generated in
+  `build_verified_dataset.py` and explicitly declared "nominal assumption, not measured";
+  no .mat file carries per-point frequencies. State how each representation handles it
+  (raw/PCA = grid-index features; physical = Re, Rct + frequency-free descriptors); this
+  stays an open limitation for the dataset authors/advisor decision (open item from
+  `active_experiment.md` §4), disclosed — never silently assumed.
 
 Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4.
 
@@ -111,10 +136,17 @@ Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4
 
 ## Risks / open items
 
-1. Per-point measured frequency unknown (verified above) — limits interpretation of
-   rep. 3 features; disclosed as limitation, not silently fixed by assumption.
-2. ~887 spectra over 4 batteries → few outer folds; per-fold numbers always reported.
-3. GPU probe owed (R7-C6 pruning) — not needed for CPU regressors; flag if a step needs
+1. Per-point measured frequency unknown — now VERIFIED across all four .mat files
+   (2026-12-13 probe); limits interpretation of rep. 3 features; disclosed as limitation,
+   not silently fixed by assumption.
+2. ~887 spectra over 4 batteries (278/278/278/53, counts verified) → few outer folds and
+   an unbalanced B0018; per-fold numbers always reported.
+3. B0018 campaign split (measured 2008-07→08 vs 2008-04→05 for the others) is a data-side
+   batch difference — Step 5 must not attribute the B0018 anomaly to the model without
+   checking this confound.
+4. Raw-array choice (0.1b) affects Step 1 feature definition — decided and disclosed
+   before any model run.
+5. GPU probe owed (R7-C6 pruning) — not needed for CPU regressors; flag if a step needs
    Dom's GPU.
 
 ## Execution order

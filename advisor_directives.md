@@ -556,3 +556,11 @@ frequency representation for Round 9 fusion, or documented negative result (Stag
 decision point allows it). Data feasibility grounded by direct probes: NASA .mat has no
 per-point frequency field; NCA/NCM EIS companion has only one representative cell per
 condition (LOBO impossible) → Round 8 scope = NASA 4 cells.
+Update (2026-12-13, same day): all three planning uncertainties closed by direct probes
+on ALL FOUR .mat files — no freq field anywhere; spectrum counts 278/278/278/53 = 887
+(match the verified CSV); ambient temperature 24 °C constant in every impedance cycle;
+B0018 measured in a separate 2008-07→08 campaign (batch-difference confound recorded for
+Step 5); nominal grid verified = logspace 0.1 Hz→5 kHz, 39 points, declared as assumption
+in `build_verified_dataset.py`. New plan sub-step 0.1b: verified CSV covers
+Rectified_Impedance only — raw-array choice (48-pt Battery_impedance vs 39-pt Rectified)
+must be settled and disclosed before Step 1.

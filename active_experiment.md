@@ -59,7 +59,7 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 8 / Stage 3 PAEV plan drafted + moved, 2026-12-13)
+### Completed (Round 8 / Stage 3 PAEV plan drafted + moved + uncertainties closed, 2026-12-13)
 
 - Read both originals unmodified: `Round 8 Advisor Comment.txt` (29 lines) and
   `Dom_Research_Roadmap_After_Round6.pdf` — Stage 3 = Round 8 (frequency-domain SOH
@@ -69,6 +69,15 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   Step 4 = matched TD comparison (roadmap requirement, added), Step 5 = per-battery
   help/fail + mean+median (added), Step 6 = justified choice of ONE representation for
   Round 9 fusion or documented negative result (added). DRAFT awaiting Dom approval.
+- All three planning uncertainties CLOSED by direct probes (same session): (1) all four
+  .mat files probed — no freq field anywhere, spectra 278/278/278/53 = 887 exactly,
+  ambient_temperature 24 °C constant, B0018 measured 2008-07→08 (separate campaign vs
+  2008-04→05 for the others) → new plan risk: batch-difference confound for B0018;
+  (2) nominal grid verified from `build_verified_dataset.py`: logspace 0.1 Hz→5 kHz,
+  39 points, explicitly declared "nominal assumption, not measured"; (3) new plan
+  sub-step 0.1b: verified CSV covers Rectified_Impedance only (34,593 = 887×39) —
+  raw-array choice (48-pt Battery_impedance vs 39-pt Rectified) settled + disclosed
+  before Step 1.
 - Grounding probes run before drafting (read-only, real files): B0005.mat impedance
   struct has NO `freq` field (only Battery_impedance 48 pts, Rectified_Impedance 39 pts,
   Re, Rct scalars); EIS_Verified_Dataset.csv = 34,593 rows / 887 spectra with
@@ -78,12 +87,15 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Unresolved
 
-- Dom approval of the Round 8 PAEV plan before any execution (Step 0 first).
+- Dom approval of the Round 8 PAEV plan before any execution (Step 0 first). NOTE: Step 0
+  now includes sub-step 0.1b (raw-array decision) — Dom may pre-select option (i) or (ii)
+  when approving to save a round-trip.
 - CS2_21 FULL-R² correction must be applied wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (smoke here could not test CUDA);
   not needed for Round 8 CPU regressors unless a step needs GPU (flagged in plan).
-- Open limitation: per-point measured EIS frequency unknown (open item awaiting
-  dataset-author/advisor decision; plan discloses it instead of assuming).
+- Open limitation: per-point measured EIS frequency unknown (VERIFIED as absent from all
+  four .mat files this session; open item awaiting dataset-author/advisor decision; plan
+  discloses it instead of assuming).
 
 ### Files changed (this session)
 
