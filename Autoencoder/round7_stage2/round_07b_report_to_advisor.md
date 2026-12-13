@@ -85,7 +85,6 @@ confirmation.
 
 ## Full state card
 
-[active_experiment.md](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/active_experiment.md) ·
 [Round 7B record](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/2a1b0162d3c4345e6bb8d33ddb863ebeeefcae1f/advisor_rounds/round_07b_record.md)
 
 — Dom, 2026-12-11
