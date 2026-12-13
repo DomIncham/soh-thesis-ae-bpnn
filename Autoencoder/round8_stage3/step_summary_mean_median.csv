@@ -1,0 +1,4 @@
+Arm,MAE_mean,MAE_median,RMSE_mean,RMSE_median,R2_mean,R2_median,PooledNote
+S1_raw,6.8038,6.146,8.1274,7.5394,0.0862,0.2739,pooled metrics in *_preds.npz; MAE/RMSE unit = SOH pct-points
+S2_pca,6.5977,5.525,8.0373,7.0201,0.0876,0.3038,pooled metrics in *_preds.npz; MAE/RMSE unit = SOH pct-points
+S3_phys,6.0649,6.2781,7.202,7.6624,0.3386,0.4094,pooled metrics in *_preds.npz; MAE/RMSE unit = SOH pct-points
