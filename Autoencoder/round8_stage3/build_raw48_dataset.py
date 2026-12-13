@@ -55,7 +55,7 @@ print(f"layer2: Re - min(Re(Z)) — median={df_chk.Re_minus_Zreal_min.median():.
 print(f"layer2: |Z|max range {df_chk.Zmax.min():.3f}..{df_chk.Zmax.max():.3f} Ohm; all finite: "
       f"{bool(df_chk[['Re_scalar','Rct_scalar','Zreal_min']].notna().all().all())}")
 
-# --- build 48-pt raw dataset (wide: Re_p1..Im_p48) + 886-row SOH mapping (tol=2, causal) ---
+# --- build 48-pt raw dataset (wide: Re_p1..Im_p48) + 886-row SOH mapping (tol<=3, causal) ---
 rows = []
 for b, batt in enumerate(BATTS, start=1):
     cyc = sio.loadmat(f"{BASE}\\{batt}.mat", struct_as_record=False, squeeze_me=True)[batt].cycle

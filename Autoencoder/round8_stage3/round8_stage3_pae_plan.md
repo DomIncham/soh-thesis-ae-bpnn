@@ -128,7 +128,7 @@ Gate: pre-check passes (or gaps disclosed with fallback rate) before Steps 1–4
 ## Step 4 — Matched comparison vs the current time-domain estimator
 
 - **Row-set rule (added 2026-12-13 after Step 0):** the frequency arms run on the NEW
-  886-row EIS–SOH set (raw .mat indices, tol=2). Historical TD numbers came from different
+  886-row EIS–SOH set (raw .mat indices, tol≤3). Historical TD numbers came from different
   row sets (interpolation-grid numbering, ~51% EIS-aligned / 636 discharge rows) — they are
   NOT comparable. The TD baseline must be RE-RUN on the identical 886-row set with the same
   folds and seeds; any comparison against historical numbers is reported as context only,

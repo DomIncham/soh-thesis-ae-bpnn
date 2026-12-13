@@ -68,8 +68,8 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   timestamps 887/887 monotonic; campaign dates measured (B0005/06/07 2008-04→05,
   B0018 2008-07→08 separate campaign = B0018 confound carried to Step 5).
 - Label mapping re-grounded on RAW .mat cycle indices: exact 452 (≈51%, matches the
-  historical figure), causal backward **tol=2 → 886/887 = 99.89%** (NASA pattern: impedance
-  index ≈ discharge index + 2); 1-spectrum fallback 0.11% disclosed. Prior "~51% at tol=1"
+  historical figure), causal backward **tol≤3 → 886/887 = 99.89%** (direct distance
+  computation; dist {1:452, 2:25, 3:409}); 1-spectrum fallback 0.11% disclosed. Prior "~51% at tol=1"
   was interpolation-grid numbering — both numberings now documented.
 - New disclosed finding: A6 raw-vs-rectified |Z| correlation < 0.5 in **52/887 (5.86%)**
   spectra, contiguous block cycles ~40–82 of B0005/06/07 (B0018 none; median corr 0.9373).

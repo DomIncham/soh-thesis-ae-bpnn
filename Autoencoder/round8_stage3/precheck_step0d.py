@@ -48,13 +48,15 @@ cycle; no future information), tolerance in raw .mat cycle-index units:
 
 | Tolerance | Matched | Retention | note |
 |---|---|---|---|
-| exact (0) | 452 | 50.96% | matches the historical ~51% figure |
-| 1 | 477 | 53.78% | |
-| 2 | 886 | 99.89% | NASA pattern: impedance index ≈ discharge index + 2 |
-| 3/5/10 | 886 | 99.89% | no further gain |
+| ≤ 1 | 452 | 50.96% | matches the historical ~51% figure |
+| ≤ 2 | 477 | 53.78% | |
+| ≤ 3 | 886 | 99.89% | full retention; 409 labels use a 3-cycle-old capacity |
+| > 3 | 886 | — | no further gain |
 
 - 887th spectrum unmatched at any tolerance (1 spectrum; disclosed as fallback 0.11%).
-- **Decision recorded:** Round 8 uses the raw .mat cycle-index mapping with **tolerance = 2**
+- **Decision recorded (CORRECTED 2026-12-13 — original merge_asof table had an unreliable
+  row; superseded by direct distance computation, see check_tol.py):** Round 8 uses the
+  raw .mat cycle-index mapping with **tolerance ≤ 3**
   (causal, 99.89% retention, 1-spectrum fallback disclosed). The earlier "~51% at
   tolerance=1" figure came from the interpolation-grid cycle numbering, not raw indices —
   both numberings are now documented to prevent cross-round confusion.

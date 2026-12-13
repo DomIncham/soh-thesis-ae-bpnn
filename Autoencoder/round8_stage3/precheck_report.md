@@ -68,6 +68,6 @@ dist 3 = 409, no predecessor = 1**. Therefore:
 ## Gate verdict
 
 Pre-check PASSES: no data excluded for measurement faults (fallback 0.00%); conditions
-consistent (24 °C, monotonic); label mapping defined and quantified (tol=2, 99.89%,
+consistent (24 °C, monotonic); label mapping defined and quantified (tol≤3, 99.89%,
 1-spectrum fallback disclosed). Two disclosed findings carry forward: (1) the 52
 divergent-rectification spectra, (2) the B0018 campaign split. Steps 1–3 may proceed.
