@@ -38,13 +38,13 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
   (1) do not overstate the small 2-battery improvement; (2) disclose FT-vs-scratch
   model-selection/training budget differences; (3) CORRECT CS2_21 FULL-reference R² — positive
   0.26, not negative
-- Current work phase: Round 8 EXECUTION — Steps 0–3 DONE (pre-check PASS; three frequency
-  representations run under nested LOBO on the 886-row set); Steps 4–6 pending
-- Current objective: complete Steps 4–6 of the approved plan (`Autoencoder/round8_stage3/
-  round8_stage3_pae_plan.md`): TD baseline re-run on the same 886 rows/folds/seeds →
-  per-battery + cycle-block evidence → justified representation choice for Round 9 fusion
-  (or documented negative result)
-- Current blocker: none
+- Current work phase: Round 8 EXECUTION COMPLETE — Steps 0–6 all DONE; verdict =
+  documented negative result for time–frequency fusion (evidence in
+  `Autoencoder/round8_stage3/step6_verdict.md`); compact advisor report not yet drafted
+- Current objective: Dom reviews the Round 8 verdict → draft the compact Round 8 report
+  (R6-C5 format, three R7B cautions respected) → advisor decides Round 9 gate
+  (roadmap: fusion only if non-redundant — current evidence says no)
+- Current blocker: none (awaiting Dom's review of the verdict)
 - Round 7B key result (accepted): warm FT beats scratch at 2–3 labeled batteries (clearer at 3);
   report wording must not overstate the 2-cell case (R8-C1 caution 1)
 - Roadmap position: Round 8 frequency-domain → Stage 4 Round 9 time-frequency fusion → Stage 5
@@ -135,10 +135,19 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   redundancy before any fusion claim; historical BPNN TD numbers remain context only.
   `verify_step4b.py` recomputed all pooled + per-fold values from the saved npz — ALL PASS.
 
+- **Step 6 DONE (2026-12-13):** verdict written (`step6_verdict.md` + arm summary CSV +
+  script): **documented negative result for time–frequency fusion** — TD8 dominates every
+  battery/cycle slice, and a direct blend test shows PHYS degrades TD8 at any weight
+  (0.884→0.876→0.836 for w=0/0.1/0.3). If the frequency branch is ever revisited, PHYS is
+  the justified choice (best median fold R² 0.410, least-bad B0018, partially uncorrelated
+  residuals) — but no fusion benefit is measurable today. Recommendation: do NOT proceed
+  to Round 9 fusion on this evidence; retain the time-domain model.
+
 ### Unresolved
 
-- Steps 5–6 of the approved plan (per-battery + cycle-block tables, then representation
-  choice / verdict — likely a documented negative result for fusion, to be written honestly).
+- Dom review of the Round 8 verdict → then draft the compact Round 8 advisor report
+  (R6-C5 format; three R7B cautions respected; disclose the row-set change 886→880 and
+  the negative-result framing honestly).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
