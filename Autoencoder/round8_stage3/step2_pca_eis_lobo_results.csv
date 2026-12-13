@@ -1,0 +1,5 @@
+TestBattery,Family,Cfg,NComp,InnerValMAE,SeedSpreadMAE,MAE,RMSE,R2,n_test
+B0005,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",24,6.7179,5.7107,5.708,7.2498,0.3409,278
+B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",16,7.7216,5.3442,5.3421,6.7904,0.6132,278
+B0007,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",16,10.945,5.2994,5.295,6.3509,0.2668,278
+B0018,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",48,5.297,10.0471,10.0456,11.758,-0.8704,52

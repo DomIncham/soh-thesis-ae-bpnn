@@ -101,9 +101,18 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   aligns with the campaign-split confound (Step 5 will quantify). Evidence:
   `step1_raw_eis_lobo_results.csv` + `step1_raw_eis_lobo_preds.npz`.
 
+- **Step 2 DONE (2026-12-13):** PCA-reduced EIS, identical rows/folds/seeds to Step 1;
+  PCA + n_components {4,8,16,24,32,48} selected fold-internally (chosen: 24/16/16/48).
+  Per-fold R²: B0005 0.341 / B0006 0.613 / B0007 0.267 / B0018 −0.870; pooled MAE 5.72 /
+  RMSE 7.19 / **R² 0.424**; per-fold MAE median 5.53, R² median 0.304. vs Step 1 (raw):
+  better on B0005/B0006, worse on B0007/B0018 — pooled gain +0.032 R² / −0.30 MAE is small.
+  Note: historical "PCA R² 0.61 > AE" was same-battery reconstruction/fit; under
+  unseen-battery LOBO PCA barely improves on raw. Evidence: `step2_pca_eis_lobo_results.csv`
+  + `step2_pca_eis_lobo_preds.npz`.
+
 ### Unresolved
 
-- Steps 2–6 of the approved plan (Step 2 PCA-reduced EIS next, same protocol/folds/seeds).
+- Steps 3–6 of the approved plan (Step 3 physical impedance features next, same protocol).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
