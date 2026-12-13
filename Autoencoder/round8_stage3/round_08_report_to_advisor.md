@@ -50,6 +50,11 @@ markedly weaker under unseen-battery evaluation than same-battery analyses had s
 the protocol, not the representation, drives most of the published-number variation, which
 is consistent with our earlier proxy and protocol audits.
 
+Per-arm result tables: [step1_raw_eis_lobo_results.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step1_raw_eis_lobo_results.csv) ·
+[step2_pca_eis_lobo_results.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step2_pca_eis_lobo_results.csv) · [step3_phys_eis_lobo_results.csv](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step3_phys_eis_lobo_results.csv) ·
+pipeline code: [step1_raw_eis_lobo.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step1_raw_eis_lobo.py) / [step2_pca_eis_lobo.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step2_pca_eis_lobo.py) /
+[step3_phys_eis_lobo.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/0063f13413c3f514cb5fe65e9dd47f3fb03f07c8/Autoencoder/round8_stage3/step3_phys_eis_lobo.py)
+
 ## 3. Matched comparison with the time-domain estimator (roadmap requirement)
 
 To isolate the representation (not the model family), we ran the time-domain feature set
