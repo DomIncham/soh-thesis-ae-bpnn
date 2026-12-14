@@ -31,27 +31,25 @@ long `--full` jobs on the RTX 3050; Capi delivers `.md` only and Dom converts to
 
 > This section is mutable. Update it whenever the advisor round, work phase, objective, blocker, scope, or thesis-writing status changes.
 
-- Current advisor round: Round 8 (Frequency-Domain SOH Estimation) — advisor comment received
-  2026-12-11 (`Round 8 Advisor Comment.txt`, 29 lines, unmodified), transcribed as R8-C1 in
-  `advisor_directives.md`
-- Round 7 status: **CLOSED** — Round 7B ACCEPTED (2026-12-11) with three binding cautions:
-  (1) do not overstate the small 2-battery improvement; (2) disclose FT-vs-scratch
-  model-selection/training budget differences; (3) CORRECT CS2_21 FULL-reference R² — positive
-  0.26, not negative
-- Current work phase: Round 8 EXECUTION COMPLETE — Steps 0–6 all DONE; verdict =
-  documented negative result for time–frequency fusion (evidence in
-  `Autoencoder/round8_stage3/step6_verdict.md`); compact advisor report not yet drafted
-- Current objective: Dom reviews the Round 8 verdict → draft the compact Round 8 report
-  (R6-C5 format, three R7B cautions respected) → advisor decides Round 9 gate
-  (roadmap: fusion only if non-redundant — current evidence says no)
-- Current blocker: none (awaiting Dom's review of the verdict)
-- Round 7B key result (accepted): warm FT beats scratch at 2–3 labeled batteries (clearer at 3);
-  report wording must not overstate the 2-cell case (R8-C1 caution 1)
-- Roadmap position: Round 8 frequency-domain → Stage 4 Round 9 time-frequency fusion → Stage 5
-  Round 10 final benchmark
+- Current advisor round: **Round 9 (Controlled Feature-Level Fusion, Stage 4)** — advisor
+  comment received 2026-12-13 (`Round 9 Advisor Comment .txt`, unmodified), transcribed as
+  R9-C1 in `advisor_directives.md`; round record: `advisor_rounds/round_09_record.md`
+- Round 8 status: **CLOSED — ACCEPTED** (Round 9 comment, 2026-12-13); verdict = documented
+  negative result for late fusion; report sent, links pinned to commit 0063f13
+- Current work phase: Round 9 PLANNING — PAEV plan not yet drafted; no Round 9 work
+  executed. NOTE: Dom will prune context and start Round 9 in a NEW session; that session
+  should draft the Round 9 PAEV plan (5 tasks in R9-C1 / round_09_record.md) and present
+  for approval
+- Current objective: draft + approve the Round 9 PAEV plan → Task 1 (Clean-7 vs Clean-8
+  baseline) → Task 2 (LabelDist ≤2 vs ≤3) → Task 3 (B0018 domain shift, campaign =
+  hypothesis only) → Task 4 (5-arm early fusion, matched) → Task 5 (incremental
+  contribution; negative result acceptable)
+- Round 8 key result (accepted): TD features dominate all three frequency representations
+  under unseen-battery (R² 0.884 vs 0.43–0.47, matched 880 rows); late fusion rejected by
+  blend test; advisor accepts negative result but gates early fusion to Round 9
+- Roadmap position: Stage 4 Round 9 time-frequency fusion (in progress) → Stage 5
 - Standing requirement (R6-C4): fallback-rate disclosure continues in every experiment
-- Standing bans (reiterated R8-C1): no AE optimisation, no complex architectures, fusion waits
-  for Round 9
+- Standing bans (reiterated R9-C1): no AE optimisation, no complex architectures
 - Thesis drafting: still out of scope until the advisor answers the title question
 When a new advisor round starts, update these fields. Never leave a previous round's waiting status as a permanent instruction.
 
@@ -143,13 +141,23 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   residuals) — but no fusion benefit is measurable today. Recommendation: do NOT proceed
   to Round 9 fusion on this evidence; retain the time-domain model.
 
+### Completed (Round 9 comment processed, 2026-12-13)
+
+- Read `Comment Prof/Round 9 Advisor Comment .txt` (unmodified): **Round 8 ACCEPTED**;
+  advisor distinguishes late fusion (rejected by our blend test) from early/feature-level
+  fusion (not yet tested) → controlled Round 9 with 5 tasks (Clean-7 vs Clean-8 baseline;
+  LabelDist ≤2 vs ≤3; B0018 domain shift; 5-arm early fusion; incremental EIS
+  contribution). Bans reiterated (no complex NN, no AE).
+- Transcribed as R9-C1 in `advisor_directives.md`; created
+  `advisor_rounds/round_09_record.md` (status PLANNING, required-items table, carried
+  Round 8 context); original file untouched.
+
 ### Unresolved
 
-- Dom review of the Round 8 report (`Autoencoder/round8_stage3/round_08_report_to_advisor.md`,
-  links pinned to commit 0063f13, all 10 links HTTP-200 tested via raw.githubusercontent.com,
-  content cross-checked against linked CSVs — TD8 per-fold R² and A6-zone MAE MATCH) →
-  then hand the .md to Antigravity for PDF conversion.
-- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (not quoted in this report).
+- Draft the Round 9 PAEV plan (new session, after Dom's context pruning): all 5 R9-C1
+  tasks, present for approval before any run. Dom approves before execution.
+- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (not needed in Round 8
+  report — verified not quoted).
 - GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
 
 ### Files changed (this session)
@@ -168,8 +176,9 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### First action (next session)
 
-- Rebuild + verify the 48-pt `Battery_impedance` modeling dataset (0.1b), then Step 1
-  (raw EIS features under nested LOBO, fold-internal preprocessing), per-step commit/push.
+- Read R9-C1 (`advisor_directives.md`) + `advisor_rounds/round_09_record.md` +
+  `active_experiment.md` §1–2 ONCE, then draft the Round 9 PAEV plan (5 tasks) and present
+  for approval. No execution before approval.
 
 ## 4. Where we are
 

@@ -572,3 +572,35 @@ question. Same source settles 0.1b: `Battery_impedance` = "computed from raw dat
 `Rectified_impedance` = "calibrated and smoothed" → the advisor's "Raw EIS features"
 must use Battery_impedance (48 pts, rebuilt + verified); Rectified becomes the labelled
 calibrated comparison — never called raw (Forbidden #7).
+
+## R9-C1: Round 8 acceptance + controlled Round 9 launch (Source: `Comment Prof and Report/Comment Prof/Round 9 Advisor Comment .txt`, received 2026-12-13, unmodified)
+
+- **Round 8 ACCEPTED.** Advisor agrees the time-domain model should remain the primary
+  estimator at this stage, but does NOT want Round 9 skipped entirely.
+- **Key distinction the advisor makes:** the Round 8 blend test only rules out
+  prediction-level (late) fusion; it does not establish that feature-level (early) fusion
+  cannot add SOH information. Round 9 = limited, controlled feature-level fusion.
+- **Task 1 — Confirm the time-domain baseline:** compare Clean-7 vs Clean-8 on the same
+  matched dataset under the current protocol (Clean-7 was previously the stronger
+  proxy-audited set; determine the correct fusion baseline).
+- **Task 2 — EIS label-mapping sensitivity:** compare LabelDist ≤ 2 vs LabelDist ≤ 3
+  (does the distance between EIS measurement and SOH reference affect frequency-domain
+  performance?).
+- **Task 3 — EIS domain shift:** briefly investigate whether B0018 impedance feature
+  distributions differ substantially from the other three batteries, particularly within
+  comparable SOH ranges. The separate campaign is a possible explanation but must NOT yet
+  be treated as an established cause.
+- **Task 4 — Feature-level (early) fusion comparison, controlled:** five arms —
+  (a) TD only; (b) frequency only; (c) TD + Re/Rct; (d) TD + physical impedance features;
+  (e) TD + PCA-reduced EIS. Identical matched rows, nested LOBO folds, preprocessing, and
+  comparable model-selection budgets. Prioritize physical impedance features that do not
+  depend on assumed frequency values (given the frequency-grid uncertainty).
+- **Task 5 — Incremental contribution of EIS:** objective is NOT to force fusion to win;
+  determine whether frequency features add complementary information for difficult
+  batteries or life-stage regions where the TD model is weak. If no consistent improvement:
+  accept as documented negative result and retain the TD model as final estimator.
+- **Bans reiterated:** no complex neural-network architectures; no return to autoencoder
+  optimization.
+
+*Last updated: 2026-12-13 — R9-C1 appended (Round 8 accepted; controlled Round 9 launched
+with 5 tasks; late-vs-early fusion distinction; bans reiterated).*
