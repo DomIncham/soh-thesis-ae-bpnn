@@ -20,11 +20,12 @@ accepted documented negative result, TD model retained as final estimator.
 
 | Step | Task | Status | Evidence |
 |---|---|---|---|
-| T1 | Clean-7 vs Clean-8 baseline | ⬜ | — |
-| T2 | LabelDist ≤2 vs ≤3 sensitivity | ⬜ | — |
-| T3 | B0018 domain shift (campaign = hypothesis only) | ⬜ | — |
-| T4 | 5-arm early fusion | ⬜ | — |
-| T5 | Incremental contribution / verdict | ⬜ | — |
+| T1 | Clean-7 vs Clean-8 baseline | ⬜ (definitions PINNED 2026-12-14, see below) | — |
+| T2 | LabelDist ≤2 vs ≤3 sensitivity | ✅ DONE (slicing verdict negative; T2b retrained check added below) | `t2_labeldist_sensitivity.*` |
+| T2b | Retrained-on-≤2 check (PHYS, PCA) | ⬜ | — |
+| T3 | B0018 domain shift (campaign = hypothesis only) | ✅ DONE — 23/34 large-shift flags; cause left open | `t3_b0018_domain_shift.*` |
+| T4 | 5-arm early fusion | ⬜ (gated on T1; per-seed spread duty added) | — |
+| T5 | Incremental contribution / verdict | ⬜ (B0018 verdict must be separated per T3) | — |
 
 ## 4-Rule check
 
@@ -84,7 +85,8 @@ scaling; PCA fit fold-internal only).
 | (e) TD + PCA-EIS | TD + PCA components (n selected fold-internally, same grid as R8 Step 2) |
 
 - Priority on frequency-free physical features per advisor (frequency-grid uncertainty).
-- Deliverable: pooled + per-fold table, all five arms, matched rows; fallback rate
+- Deliverable: pooled + per-fold table (mean AND median per the standing duty), all
+  five arms, matched rows; per-seed spread (A3); fallback rate
   disclosed; verified by recompute script from saved npz (verify-step pattern).
 - Cost: 4 new arms beyond TD ≈ 4×~31 min ≈ ~2.1 h full on Dom's CPU (estimate = fits ×
   3.4 s; exact fit count confirmed at smoke-test time).
@@ -106,6 +108,42 @@ scaling; PCA fit fold-internal only).
    verified step (working rule 2026-10-05); explicit paths only, never `git add -A`.
 2. Capi writes + smoke-tests (small subset) on CPU; Dom runs the full T1/T4 jobs.
 3. Compact progression report (R6-C5) after T5, `.md` for Antigravity.
+
+## Amendments (2026-12-14, Dom-approved — weakness closure pass)
+
+- **A1 — T1 feature definitions PINNED** (verified against real files): TD-All 8 =
+  `dis_duration, dis_mean_V, dis_mean_T, dis_V_slope, cc_dur, cv_dur, cv_I_slope,
+  ch_mean_T` (`nested_lobo/time_domain_features.csv` — columns confirmed on disk);
+  Clean-6 = TD-All − `dis_duration` − `dis_mean_V` (thesis_ch4_protocol_draft.md §4.3);
+  **Clean-7 = Clean-6 + `ic_peak_V`**; **Clean-8 = Clean-7 + `t_40_41`**
+  (`nested_lobo/charge_features.csv` has both — confirmed). Historical context: under the
+  R4-corrected protocol Clean-7 0.807 > Clean-8 0.776, so the advisor's "Clean-7 was
+  previously the stronger set" is grounded — T1 re-decides on the matched 880-row set.
+- **A2 — T2b retrained check:** T2 (done) was slicing of fixed predictions — it answers
+  evaluation-side sensitivity only. Add T2b: retrain PHYS + PCA arms on the ≤2 subset
+  (474 rows, nested LOBO, same grid/seeds; ~15–20 min CPU) to close the retraining-side
+  interpretation of R9-C1 Task 2. Both views reported; if retrained ≤2 also shows no
+  frequency advantage, Task 2 is closed from both sides.
+- **A3 — per-seed spread duty (T4):** every arm reports pooled R²/MAE as mean over the 3
+  seeds PLUS per-seed spread (min–max). A fusion-arm win counts only if it exceeds the
+  TD-only arm's seed spread — otherwise reported as "within seed noise".
+- **A4 — T5 B0018 separation:** because T3 measured a large impedance domain shift on
+  B0018 (23/34 flags), T5's verdict is reported separately for (i) B0005/06/07 and
+  (ii) B0018; fusion is never judged on pooled numbers alone, and B0018 outcomes are
+  interpreted through the T3 shift, not as a generic fusion failure.
+- **A5 — T2b per-battery n disclosure:** the ≤2 subset's battery composition is printed
+  and reported next to every T2b metric; if a battery has <5 rows in the subset its
+  per-battery view is omitted (n too small), stated explicitly.
+- **A6 — T4 budget asymmetry disclosure:** arm (e) (TD+PCA-EIS) has a slightly larger
+  selection budget (PCA n_components chosen fold-internally from the same 6-value grid
+  as R8 Step 2); all other arms use the fixed 4-candidate RF/GBR grid. Disclosed in the
+  report so "comparable budgets" (R9-C1) is honest rather than silently unequal.
+- **A7 — T3 multiple comparisons note:** 34 tests at p<0.01 ⇒ ~0.3 expected false flags
+  under the null; the 23 observed flags include values at p~1e-13 (far beyond any
+  Bonferroni threshold 0.01/34 ≈ 3e-4 for the top features) — stated in the T3 report.
+- **A8 — T5 slice methodology (carried R8 Step 5 lesson):** cycle blocks use RAW .mat
+  cycle positions (not sequence order); R² on small/near-constant slices is unstable —
+  MAE is the reliable view and is reported first.
 
 ## Risk / open decisions
 
