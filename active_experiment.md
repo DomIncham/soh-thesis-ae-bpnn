@@ -59,126 +59,52 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 8 Step 0 EIS pre-check executed, 2026-12-13)
+### Completed (Round 9 plan approved; T2 + T3 executed, 2026-12-14)
 
-- Plan APPROVED (Dom); 0.1b DECIDED: raw arm = `Battery_impedance` 48 pts,
-  `Rectified_Impedance` = labelled calibrated comparison (never called raw).
-- Step 0 executed (`Autoencoder/round8_stage3/precheck_step0*.py` → `precheck_report.md`
-  + 4 evidence CSVs): measurements fallback **0.00%** (887/887 spectra clean in both
-  arrays; Re/Rct complete; 48/39 pt counts uniform); conditions: 24 °C all cycles,
-  timestamps 887/887 monotonic; campaign dates measured (B0005/06/07 2008-04→05,
-  B0018 2008-07→08 separate campaign = B0018 confound carried to Step 5).
-- Label mapping re-grounded on RAW .mat cycle indices: exact 452 (≈51%, matches the
-  historical figure), causal backward **tol≤3 → 886/887 = 99.89%** (direct distance
-  computation; dist {1:452, 2:25, 3:409}); 1-spectrum fallback 0.11% disclosed. Prior "~51% at tol=1"
-  was interpolation-grid numbering — both numberings now documented.
-- New disclosed finding: A6 raw-vs-rectified |Z| correlation < 0.5 in **52/887 (5.86%)**
-  spectra, contiguous block cycles ~40–82 of B0005/06/07 (B0018 none; median corr 0.9373).
-  Kept in both arms, no exclusion — reported, not dropped.
-- 0.4 closed: NASA never published per-point frequency (README.txt verified) → dataset
-  limitation; disclose-and-proceed + optional advisor question in R8 report.
-- 0.1b rebuild DONE: `eis_raw48_dataset.csv` (887×99, raw Battery_impedance Re/Im 48 pts)
-  + verification layer1 = re-extracted Rectified matches NASA's own `NASA_Impedance_Data.csv`
-  **34,593/34,593 rows, max diff 5e-16 (PASS)** → extraction pipeline trusted; layer2 raw
-  all-finite, Re/Rct relationship stored as property (`precheck_raw_consistency.csv`).
-- 0.3 CORRECTED: the merge_asof tolerance table had an unreliable row; superseded by direct
-  distance computation (dist {1:452, 2:25, 3:409, none:1}) → primary label set = **tol≤3 →
-  886 rows (99.89%, causal, LabelDist per-row in `eis_soh_886.csv`)**; sensitivity subset
-  dist≤2 = 477. SOH_pct = Capacity_Ah/2.0×100. Files: `eis_raw48_dataset.csv`,
-  `eis_soh_886.csv`, `check_tol.py`, `fix_labeldist.py`, `build_raw48_dataset.py`.
-
-### Completed (Round 8 Step 1 raw-EIS LOBO executed, 2026-12-13)
-
-- Step 1 run on the 886-row set (`step1_raw_eis_lobo.py`): nested LOBO, fold-internal
-  StandardScaler + candidate selection (RF 2 cfg / GBR 2 cfg, inner rotated battery-wise
-  validation), final refit 3 seeds (42/7/2026) averaged. Fallback rate 0.00% (no exclusions).
-- **Per-fold R²: B0005 0.188 / B0006 0.585 / B0007 0.360 / B0018 −0.788**; pooled
-  MAE 6.02 / RMSE 7.39 / **R² 0.392**; per-fold MAE mean 6.80 / median 6.15, R² mean 0.086 /
-  median 0.274. Inner-val vs test MAE: test is LOWER than inner-val in 3 folds (selection
-  was conservative) but B0018 test is much WORSE (9.89 vs 5.69) — model selection does not
-  transfer to the campaign-split battery.
-- Interpretation (honest): raw EIS alone is weak under unseen-battery evaluation —
-  consistent with the Round 3 finding that EIS-only fails unseen batteries; B0018 collapse
-  aligns with the campaign-split confound (Step 5 will quantify). Evidence:
-  `step1_raw_eis_lobo_results.csv` + `step1_raw_eis_lobo_preds.npz`.
-
-- **Step 2 DONE (2026-12-13):** PCA-reduced EIS, identical rows/folds/seeds to Step 1;
-  PCA + n_components {4,8,16,24,32,48} selected fold-internally (chosen: 24/16/16/48).
-  Per-fold R²: B0005 0.341 / B0006 0.613 / B0007 0.267 / B0018 −0.870; pooled MAE 5.72 /
-  RMSE 7.19 / **R² 0.424**; per-fold MAE median 5.53, R² median 0.304. vs Step 1 (raw):
-  better on B0005/B0006, worse on B0007/B0018 — pooled gain +0.032 R² / −0.30 MAE is small.
-  Note: historical "PCA R² 0.61 > AE" was same-battery reconstruction/fit; under
-  unseen-battery LOBO PCA barely improves on raw. Evidence: `step2_pca_eis_lobo_results.csv`
-  + `step2_pca_eis_lobo_preds.npz`.
-
-- **Step 3 DONE (2026-12-13):** 15 frequency-free physical descriptors (Re, Rct, Rtot,
-  |Z| stats, Nyquist-arc proxy, low-frequency |Z| slope) from the raw 48-pt arrays; same
-  rows/folds/seeds. Per-fold R²: B0005 0.497 / B0006 0.322 / B0007 0.641 / **B0018 −0.106**;
-  pooled MAE 5.54 / RMSE 7.00 / **R² 0.455**; per-fold R² median 0.409 = best of the three
-  arms (raw 0.274, PCA 0.304). B0018 much improved (−0.79/−0.87 → −0.11) — physical
-  descriptors transfer better to the campaign-split battery. Diagnostic importances
-  (full-data RF, NOT a LOBO claim): Slope_lo 0.56, Zreal_min 0.14, Rtot 0.08, Re 0.06.
-  Note B0006 drops (0.59/0.61 → 0.32) — per-fold variance across arms is exactly what
-  Step 5 must table. Evidence: `step3_phys_eis_lobo_results.csv`,
-  `step3_phys_features_887.csv`, `step3_phys_eis_lobo_preds.npz`, `step3_importance.py`.
-
-- **Step 4 DONE (2026-12-13):** TD-Clean-8 (Clean-6 + t_40_41 + ic_peak_V from
-  `nested_lobo/` CSVs) joined via CapCycle (label-source discharge cycle, causal); 6 rows
-  had NaN ic_peak_V → discarded (fallback 0.68%, disclosed) → row set 880 → **ALL FOUR
-  arms re-run on the identical 880-row set** (matched rule; same RF/GBR grid + seeds).
-  **Matched result: TD8 pooled R² 0.884 / MAE 2.53 — dominates all frequency arms
-  (RAW48 0.430, PCA48 0.470, PHYS 0.453). Per-fold R² TD8: 0.894/0.887/0.917/0.515 —
-  the ONLY arm positive on B0018.** Interpretation: under unseen-battery evaluation the
-  frequency branch provides little beyond TD — the Step 6 decision point will quantify
-  redundancy before any fusion claim; historical BPNN TD numbers remain context only.
-  `verify_step4b.py` recomputed all pooled + per-fold values from the saved npz — ALL PASS.
-
-- **Step 6 DONE (2026-12-13):** verdict written (`step6_verdict.md` + arm summary CSV +
-  script): **documented negative result for time–frequency fusion** — TD8 dominates every
-  battery/cycle slice, and a direct blend test shows PHYS degrades TD8 at any weight
-  (0.884→0.876→0.836 for w=0/0.1/0.3). If the frequency branch is ever revisited, PHYS is
-  the justified choice (best median fold R² 0.410, least-bad B0018, partially uncorrelated
-  residuals) — but no fusion benefit is measurable today. Recommendation: do NOT proceed
-  to Round 9 fusion on this evidence; retain the time-domain model.
-
-### Completed (Round 9 comment processed, 2026-12-13)
-
-- Read `Comment Prof/Round 9 Advisor Comment .txt` (unmodified): **Round 8 ACCEPTED**;
-  advisor distinguishes late fusion (rejected by our blend test) from early/feature-level
-  fusion (not yet tested) → controlled Round 9 with 5 tasks (Clean-7 vs Clean-8 baseline;
-  LabelDist ≤2 vs ≤3; B0018 domain shift; 5-arm early fusion; incremental EIS
-  contribution). Bans reiterated (no complex NN, no AE).
-- Transcribed as R9-C1 in `advisor_directives.md`; created
-  `advisor_rounds/round_09_record.md` (status PLANNING, required-items table, carried
-  Round 8 context); original file untouched.
+- PAEV plan drafted + APPROVED by Dom (batch coverage incl. state-changing steps):
+  `Autoencoder/round9_fusion/round9_pae_plan.md` — order T2/T3 → T1 → T4 (gated on T1)
+  → T5; freq-only arm = PHYS primary, PCA-EIS reference only.
+- **T2 DONE (2026-12-14):** LabelDist ≤2 vs ≤3 sensitivity — NO retraining, slices of the
+  saved R8 Step 4b matched predictions (row identity asserted vs npz: PASS; coverage
+  880/880, fallback 0.00%). Matched-set LabelDist {1:449, 2:25, 3:406}.
+  Pooled R²: TD8 0.881/0.882/0.884 and PHYS 0.410/0.413/0.453 for ==1 / ≤2 / ≤3
+  subsets → tighter label mapping does NOT unmask a frequency advantage; ranking
+  unchanged (TD8 dominates every subset). Verdict: negative for label-mapping artifact.
+  Evidence: `t2_labeldist_sensitivity.{py,csv,md}`.
+- **T3 DONE (2026-12-14):** B0018 domain shift probe — 17 phys descriptors × SOH bins
+  (80–90: n=17 vs 194; 90–100: n=9 vs 124; B0018 has NO spectra >100), KS + Cliff's
+  delta, descriptive only. **23/34 feature-bin tests = LARGE shift** (Rct delta +0.874 /
+  +0.998, SMD +2.7/+3.5; Rtot +0.74/+0.99; Re ~+0.6; Zhi_abs −0.95). B0018 impedance
+  distributions differ substantially from B0005/06/07 WITHIN comparable SOH ranges —
+  campaign split stays a possible explanation, NOT established cause. Evidence:
+  `t3_b0018_domain_shift.{py,csv,md}`.
 
 ### Unresolved
 
-- Draft the Round 9 PAEV plan (new session, after Dom's context pruning): all 5 R9-C1
-  tasks, present for approval before any run. Dom approves before execution.
-- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (not needed in Round 8
-  report — verified not quoted).
-- GPU probe of the pruned pipeline on Dom's machine (not needed for CPU regressors).
+- T1 (Clean-7 vs Clean-8, matched 880 rows, ~62 min full CPU): smoke test next, then
+  Dom runs full. T1 outcome gates T4's TD baseline.
+- T4 (5 arms, ~2.1 h full CPU) after T1; T5 slices from T4 preds.
+- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
+- Round 9 compact advisor report after T5 (R6-C5 format, `.md` for Antigravity).
 
 ### Files changed (this session)
 
-- `Autoencoder/round8_stage3/round8_stage3_pae_plan.md` (APPROVED + tracker),
-  `precheck_step0.py`/`step0b`/`step0c`/`step0d.py` (new), `precheck_report.md` (new),
-  `precheck_spectra_raw.csv`, `precheck_spectra_rect.csv`, `precheck_monotonic.csv`,
-  `precheck_tolerance.csv` (new evidence), `advisor_directives.md` (cross-check note),
-  `active_experiment.md` (§1–2).
+- `Autoencoder/round9_fusion/`: `round9_pae_plan.md` (APPROVED), `t2_labeldist_sensitivity.py/.csv/.md`, `t3_b0018_domain_shift.py/.csv/.md` (all new).
+- `advisor_rounds/round_09_record.md` (status EXECUTING; tracker rows 2–3 DONE).
+- `active_experiment.md` (§1–2).
 
 ### Verification
 
-- All Step 0 numbers produced by executed scripts on the real .mat/CSV files (project
-  Python 3.11, scipy/pandas); no metric reported without script output.
-- A6 outlier list, tolerance table, and monotonicity all re-derived from saved CSVs.
+- T2: npz-vs-rowset assertion (np.allclose SOH) PASS; TD8 0.884 / PHYS 0.453 reproduce
+  R8 Step 4b pooled values exactly before slicing.
+- T3: merge 887→886 (1 unlabeled excluded, 0.11% disclosed); counts printed; no model,
+  no exclusions beyond the unlabeled row.
+- Commit 46b91cd pushed to main (explicit paths only; no `git add -A`).
 
 ### First action (next session)
 
-- Read R9-C1 (`advisor_directives.md`) + `advisor_rounds/round_09_record.md` +
-  `active_experiment.md` §1–2 ONCE, then draft the Round 9 PAEV plan (5 tasks) and present
-  for approval. No execution before approval.
+- Smoke-test T1 (`round9_fusion/t1_clean7_vs_clean8.py`, to be written): 2 TD arms,
+  identical 880 rows/folds/seeds; then Dom runs full (~62 min CPU est = fits × 3.4 s).
 
 ## 4. Where we are
 

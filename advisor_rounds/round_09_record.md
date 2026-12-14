@@ -1,8 +1,7 @@
 # Round 9 Record — Controlled Feature-Level Fusion (Stage 4)
 
-Status: **PLANNING** — advisor comment received 2026-12-13, transcribed as R9-C1 in
-`advisor_directives.md`. No PAEV plan drafted yet; no Round 9 work executed.
-Next session: draft the Round 9 PAEV plan covering all five tasks, present for approval.
+Status: **EXECUTING** — PAEV plan APPROVED (Dom, 2026-12-14, batch coverage incl.
+state-changing steps). T2 + T3 executed and pushed (commit 46b91cd). Next: T1.
 
 Source: `Comment Prof and Report/Comment Prof/Round 9 Advisor Comment .txt`
 (received 2026-12-13, 33 lines, unmodified).
@@ -11,11 +10,11 @@ Source: `Comment Prof and Report/Comment Prof/Round 9 Advisor Comment .txt`
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | TD baseline: Clean-7 vs Clean-8 on the same matched dataset, current protocol | ⬜ NOT STARTED | — |
-| 2 | EIS label-mapping sensitivity: LabelDist ≤ 2 vs ≤ 3 | ⬜ NOT STARTED | — |
-| 3 | EIS domain shift: B0018 impedance distributions vs others, within comparable SOH ranges (campaign = possible explanation, NOT established cause) | ⬜ NOT STARTED | — |
-| 4 | Feature-level (early) fusion, 5 arms: TD only / freq only / TD+Re,Rct / TD+phys / TD+PCA-EIS; identical rows, folds, preprocessing, comparable budgets; prioritize frequency-free physical features | ⬜ NOT STARTED | — |
-| 5 | Incremental contribution of EIS (complementarity for weak batteries/life stages); no consistent improvement = accepted documented negative result | ⬜ NOT STARTED | — |
+| 1 | TD baseline: Clean-7 vs Clean-8 on the same matched dataset, current protocol | ⬜ NOT STARTED (next: smoke test → Dom full run) | — |
+| 2 | EIS label-mapping sensitivity: LabelDist ≤ 2 vs ≤ 3 | ✅ DONE (2026-12-14) — slicing of saved R8 preds; TD8 R² 0.881–0.884 across ≤2 / ≤3 / ==1; freq arms slightly WORSE on tighter sets; ranking unchanged | `round9_fusion/t2_labeldist_sensitivity.{py,csv,md}` |
+| 3 | EIS domain shift: B0018 impedance distributions vs others, within comparable SOH ranges (campaign = possible explanation, NOT established cause) | ✅ DONE (2026-12-14) — 23/34 feature-bin tests large shift (Rct delta +0.87/+1.00, Rtot +0.74/+0.99); cause attribution left open | `round9_fusion/t3_b0018_domain_shift.{py,csv,md}` |
+| 4 | Feature-level (early) fusion, 5 arms: TD only / freq only / TD+Re,Rct / TD+phys / TD+PCA-EIS; identical rows, folds, preprocessing, comparable budgets; prioritize frequency-free physical features | ⬜ gated on T1 | — |
+| 5 | Incremental contribution of EIS (complementarity for weak batteries/life stages); no consistent improvement = accepted documented negative result | ⬜ | — |
 
 ## Binding context from Round 8 (carried in)
 
