@@ -147,8 +147,8 @@ scaling; PCA fit fold-internal only).
 
 ## Risk / open decisions
 
-- Freq-only arm scope: PHYS primary; PCA-EIS reported as reference only — **please
-  confirm or override**.
+- Freq-only arm scope: PHYS primary; PCA-EIS reported as reference only —
+  **CONFIRMED by Dom 2026-12-26** (explicit choice, not silence).
 - T1 tie between Clean-7 and Clean-8: if pooled metrics are within noise, prefer the
   simpler set and state it (both fully reported either way).
 - T2's ≤2 slice (~473 matched rows) still supports pooled estimates; per-fold slices

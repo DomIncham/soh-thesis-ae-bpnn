@@ -601,6 +601,11 @@ calibrated comparison — never called raw (Forbidden #7).
   accept as documented negative result and retain the TD model as final estimator.
 - **Bans reiterated:** no complex neural-network architectures; no return to autoencoder
   optimization.
+- **Closing line (verbatim from the original `.txt`, appended 2026-12-26 during the
+  line-by-line transcription check — original file untouched):** "Round 8 is accepted.
+  Please proceed with the controlled fusion experiments in Round 9 before making the
+  final decision on frequency-domain feature integration." → the final integrate-or-not
+  decision waits until after Round 9; it is exercised at T5.
 
 *Last updated: 2026-12-13 — R9-C1 appended (Round 8 accepted; controlled Round 9 launched
 with 5 tasks; late-vs-early fusion distinction; bans reiterated).*
