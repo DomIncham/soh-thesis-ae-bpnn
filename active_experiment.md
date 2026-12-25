@@ -59,7 +59,22 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (Round 9 plan approved; T2 + T3 executed, 2026-12-14)
+### Completed (T1 script ready + smoke PASS, 2026-12-26)
+
+- **T1 prepared (2026-12-26):** `round9_fusion/t1_clean7_vs_clean8.py` written per the
+  approved plan (A1 pinned definitions: Clean-7 = Clean-6 + ic_peak_V; Clean-8 = Clean-7
+  + t_40_41). Row set = the R8 matched set on disk (`step4_td_matched_886set.csv`,
+  880 rows — dropna already applied in R8 Step 4; assertion in script: 880 exact).
+  Protocol identical to R8 Step 4b (nested LOBO, fold-internal scaler, same RF/GBR
+  grid, seeds 42/7/2026); built-in cross-check: re-run C8 must reproduce saved
+  `step4b_matched_880_preds.npz` TD8 predictions exactly.
+- **Smoke PASS:** 112 rows (every 8th per battery; B0005/06/07 35, B0018 7), both arms
+  complete, outputs `_smoke_results.csv` + `_smoke_preds.npz`. Smoke numbers are
+  pipeline checks only, NOT results.
+- Fix during smoke: pandas ≥2.2 groupby.apply dropped the group key column — replaced
+  with a cumcount mask (smoke sampling only; full-run path unchanged).
+
+### Carried context (Round 9 plan approved; T2 + T3 executed, 2026-12-14)
 
 - PAEV plan drafted + APPROVED by Dom (batch coverage incl. state-changing steps):
   `Autoencoder/round9_fusion/round9_pae_plan.md` — order T2/T3 → T1 → T4 (gated on T1)
@@ -81,30 +96,30 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Unresolved
 
-- T1 (Clean-7 vs Clean-8, matched 880 rows, ~62 min full CPU): smoke test next, then
-  Dom runs full. T1 outcome gates T4's TD baseline.
+- T1 FULL RUN pending (Dom, ~62 min CPU): `python "Autoencoder/round9_fusion/t1_clean7_vs_clean8.py"`
+  (no flag; script cross-checks C8 vs saved TD8 npz at the end — must print PASS before
+  results are quoted). T1 outcome gates T4's TD baseline.
+- T2b (retrained-on-≤2 check, PHYS/PCA, ~15–20 min) — independent of T1, can run anytime.
 - T4 (5 arms, ~2.1 h full CPU) after T1; T5 slices from T4 preds.
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - Round 9 compact advisor report after T5 (R6-C5 format, `.md` for Antigravity).
 
 ### Files changed (this session)
 
-- `Autoencoder/round9_fusion/`: `round9_pae_plan.md` (APPROVED), `t2_labeldist_sensitivity.py/.csv/.md`, `t3_b0018_domain_shift.py/.csv/.md` (all new).
-- `advisor_rounds/round_09_record.md` (status EXECUTING; tracker rows 2–3 DONE).
-- `active_experiment.md` (§1–2).
+- `Autoencoder/round9_fusion/t1_clean7_vs_clean8.py` (new; smoke-tested), `t1_clean7_vs_clean8_smoke_results.csv` + `t1_clean7_vs_clean8_smoke_preds.npz` (smoke evidence).
+- `round9_fusion/round9_pae_plan.md` (T1 tracker row), `advisor_rounds/round_09_record.md` (item 1 status), `active_experiment.md` (§2).
 
 ### Verification
 
-- T2: npz-vs-rowset assertion (np.allclose SOH) PASS; TD8 0.884 / PHYS 0.453 reproduce
-  R8 Step 4b pooled values exactly before slicing.
-- T3: merge 887→886 (1 unlabeled excluded, 0.11% disclosed); counts printed; no model,
-  no exclusions beyond the unlabeled row.
-- Commit 46b91cd pushed to main (explicit paths only; no `git add -A`).
+- Row-set assertion: on-disk matched file = 880 rows exactly (assert PASS; the "886" in
+  the filename is legacy — dropna was already applied inside R8 Step 4 before saving).
+- Smoke run exit 0, both arms produce pooled + per-fold tables; smoke CSV/npz written.
 
 ### First action (next session)
 
-- Smoke-test T1 (`round9_fusion/t1_clean7_vs_clean8.py`, to be written): 2 TD arms,
-  identical 880 rows/folds/seeds; then Dom runs full (~62 min CPU est = fits × 3.4 s).
+- Dom runs the FULL T1 (`t1_clean7_vs_clean8.py`, ~62 min CPU est). Then: check the
+  C8-vs-TD8 cross-check prints PASS, write `t1_clean7_vs_clean8.md`, pick the T4 TD
+  baseline (tie rule: prefer simpler set), and stage T4.
 
 ## 4. Where we are
 

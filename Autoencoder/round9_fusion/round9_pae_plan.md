@@ -20,7 +20,7 @@ accepted documented negative result, TD model retained as final estimator.
 
 | Step | Task | Status | Evidence |
 |---|---|---|---|
-| T1 | Clean-7 vs Clean-8 baseline | ⬜ (definitions PINNED 2026-12-14, see below) | — |
+| T1 | Clean-7 vs Clean-8 baseline | 🔶 script ready + smoke PASS (2026-12-26); full run pending (Dom, ~62 min) | `t1_clean7_vs_clean8.py`, `_smoke_results.csv` |
 | T2 | LabelDist ≤2 vs ≤3 sensitivity | ✅ DONE (slicing verdict negative; T2b retrained check added below) | `t2_labeldist_sensitivity.*` |
 | T2b | Retrained-on-≤2 check (PHYS, PCA) | ⬜ | — |
 | T3 | B0018 domain shift (campaign = hypothesis only) | ✅ DONE — 23/34 large-shift flags; cause left open | `t3_b0018_domain_shift.*` |
