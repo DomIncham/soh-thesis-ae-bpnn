@@ -71,8 +71,13 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 - **Smoke PASS:** 112 rows (every 8th per battery; B0005/06/07 35, B0018 7), both arms
   complete, outputs `_smoke_results.csv` + `_smoke_preds.npz`. Smoke numbers are
   pipeline checks only, NOT results.
-- Fix during smoke: pandas ≥2.2 groupby.apply dropped the group key column — replaced
+- Fix during smoke: pandas ≥2.2 groupby.apply broke the group-key column — replaced
   with a cumcount mask (smoke sampling only; full-run path unchanged).
+- **Decisions (2026-12-26, second session):** (ก) kept two working-tree edits that
+  originated outside the Capi session, provenance disclosed in the commit message
+  (9063677): R9-C1 closing-line transcription note + freq-only arm scope line.
+  (ข) **freq-only arm scope CONFIRMED by Dom in chat** — PHYS primary, PCA-EIS =
+  reference in pooled tables only; arm (e) TD+PCA-EIS still runs per advisor.
 
 ### Carried context (Round 9 plan approved; T2 + T3 executed, 2026-12-14)
 
