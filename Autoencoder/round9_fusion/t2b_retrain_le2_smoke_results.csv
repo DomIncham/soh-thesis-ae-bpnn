@@ -1,0 +1,9 @@
+Arm,TestBattery,Family,Cfg,NComp,MAE,RMSE,R2,R2_s42,R2_s7,R2_s2026,n_test
+PHYS17,B0005,RF,"{""n_estimators"": 500, ""max_depth"": 8, ""min_samples_leaf"": 2}",,5.3064,6.2756,0.4972,0.5013,0.4958,0.4942,18
+PHYS17,B0006,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,8.273,9.531,0.2017,0.1634,0.2219,0.216,18
+PHYS17,B0007,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,3.5483,4.2793,0.662,0.6838,0.6562,0.6435,18
+PHYS17,B0018,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",,9.2595,11.8285,-1.1301,-1.1232,-1.12,-1.1485,6
+PCA96,B0005,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",4.0,4.5575,5.7844,0.5728,0.5733,0.5726,0.5725,18
+PCA96,B0006,RF,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 2}",24.0,6.8518,7.8395,0.4599,0.4757,0.447,0.4554,18
+PCA96,B0007,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 3}",24.0,4.1513,4.5806,0.6127,0.6254,0.6097,0.5991,18
+PCA96,B0018,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",4.0,7.825,8.3426,-0.0596,-0.0596,-0.0596,-0.0596,6
