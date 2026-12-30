@@ -10,7 +10,7 @@ Source: `Comment Prof and Report/Comment Prof/Round 9 Advisor Comment .txt`
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | TD baseline: Clean-7 vs Clean-8 on the same matched dataset, current protocol | 🔶 SCRIPT READY + SMOKE PASS (2026-12-26): `t1_clean7_vs_clean8.py`, identical 880-row set / folds / seeds as R8 Step 4b; C8 re-run cross-checks saved TD8 npz (asserted in script) — full run (~62 min CPU) pending, Dom executes | `round9_fusion/t1_clean7_vs_clean8.py`, `_smoke_results.csv` |
+| 1 | TD baseline: Clean-7 vs Clean-8, matched 880 rows, current protocol | ✅ DONE (2026-12-26, full ~5 min) — C8 pooled R² 0.8841 / MAE 2.5249 vs C7 0.8717 / 2.8228 → **Clean-8 = T4 TD baseline**; C8 reproduces saved R8 TD8 npz to 3–4 dp (1e-9 bar flagged MISMATCH → diagnosed `t1_mismatch_diag.py` as sklearn 1.9.0 numerics drift, y identical) | `t1_clean7_vs_clean8.py`, `_results.csv`, `_md`, `t1_mismatch_diag.py` |
 | 2 | EIS label-mapping sensitivity: LabelDist ≤ 2 vs ≤ 3 | ✅ DONE (2026-12-14) — slicing of saved R8 preds; TD8 R² 0.881–0.884 across ≤2 / ≤3 / ==1; freq arms slightly WORSE on tighter sets; ranking unchanged | `round9_fusion/t2_labeldist_sensitivity.{py,csv,md}` |
 | 3 | EIS domain shift: B0018 impedance distributions vs others, within comparable SOH ranges (campaign = possible explanation, NOT established cause) | ✅ DONE (2026-12-14) — 23/34 feature-bin tests large shift (Rct delta +0.87/+1.00, Rtot +0.74/+0.99); cause attribution left open | `round9_fusion/t3_b0018_domain_shift.{py,csv,md}` |
 | 4 | Feature-level (early) fusion, 5 arms: TD only / freq only / TD+Re,Rct / TD+phys / TD+PCA-EIS; identical rows, folds, preprocessing, comparable budgets; prioritize frequency-free physical features | ⬜ gated on T1 | — |

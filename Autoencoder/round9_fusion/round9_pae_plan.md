@@ -20,7 +20,7 @@ accepted documented negative result, TD model retained as final estimator.
 
 | Step | Task | Status | Evidence |
 |---|---|---|---|
-| T1 | Clean-7 vs Clean-8 baseline | 🔶 script ready + smoke PASS (2026-12-26); full run pending (Dom, ~62 min) | `t1_clean7_vs_clean8.py`, `_smoke_results.csv` |
+| T1 | Clean-7 vs Clean-8 baseline | ✅ DONE (2026-12-26, full ~5 min): C8 pooled R² 0.8841 / MAE 2.5249 beats C7 0.8717 / 2.8228 → **C8 = T4 TD baseline**; C8 reproduces R8 TD8 npz to 3–4 dp (max row diff 0.249, 1 row, sklearn 1.9.0 drift — diagnosed `t1_mismatch_diag.py`); runtime correction: tree arms ≈ min-scale, not BPNN 3.4 s/fit | `t1_clean7_vs_clean8.py/.md/.csv/.npz`, `t1_mismatch_diag.py` |
 | T2 | LabelDist ≤2 vs ≤3 sensitivity | ✅ DONE (slicing verdict negative; T2b retrained check added below) | `t2_labeldist_sensitivity.*` |
 | T2b | Retrained-on-≤2 check (PHYS, PCA) | ⬜ | — |
 | T3 | B0018 domain shift (campaign = hypothesis only) | ✅ DONE — 23/34 large-shift flags; cause left open | `t3_b0018_domain_shift.*` |

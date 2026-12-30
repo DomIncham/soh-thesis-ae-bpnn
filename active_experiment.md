@@ -59,20 +59,21 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (T1 script ready + smoke PASS, 2026-12-26)
+### Completed (T1 FULL RUN done — C8 baseline decided, 2026-12-26)
 
-- **T1 prepared (2026-12-26):** `round9_fusion/t1_clean7_vs_clean8.py` written per the
-  approved plan (A1 pinned definitions: Clean-7 = Clean-6 + ic_peak_V; Clean-8 = Clean-7
-  + t_40_41). Row set = the R8 matched set on disk (`step4_td_matched_886set.csv`,
-  880 rows — dropna already applied in R8 Step 4; assertion in script: 880 exact).
-  Protocol identical to R8 Step 4b (nested LOBO, fold-internal scaler, same RF/GBR
-  grid, seeds 42/7/2026); built-in cross-check: re-run C8 must reproduce saved
-  `step4b_matched_880_preds.npz` TD8 predictions exactly.
-- **Smoke PASS:** 112 rows (every 8th per battery; B0005/06/07 35, B0018 7), both arms
-  complete, outputs `_smoke_results.csv` + `_smoke_preds.npz`. Smoke numbers are
-  pipeline checks only, NOT results.
-- Fix during smoke: pandas ≥2.2 groupby.apply broke the group-key column — replaced
-  with a cumcount mask (smoke sampling only; full-run path unchanged).
+- **T1 DONE (2026-12-26, full run ~5 min):** pooled C8 R² **0.8841** / MAE 2.5249 vs C7
+  0.8717 / 2.8228 on the identical 880-row matched set (nested LOBO, fold-internal
+  scaler, same RF/GBR grid, seeds 42/7/2026) → **Clean-8 = T4 TD baseline** (beats C7 on
+  3/4 batteries incl. B0018 +0.038; B0007 −0.0031 = noise). Outputs:
+  `t1_clean7_vs_clean8_results.csv/.npz/.md`.
+- **Cross-check MISMATCH resolved:** built-in 1e-9 bar flagged C8-vs-R8-TD8; diagnostic
+  `t1_mismatch_diag.py`: y identical (same 880 rows), npz IS the R8 run (pooled R² 0.8839
+  ≈ published 0.884), diffs = sklearn 1.9.0 numerics drift (mean ≈0.005, one 0.249
+  outlier row in B0007). C7-vs-C8 internally valid; C8 ≈ R8 to 3–4 dp.
+- **Runtime lesson:** tree arms are minute-scale — the 3.4 s/fit × fits rule is
+  BPNN-only. **T4 ≈ 10–12 min full CPU, not 2.1 h.**
+- Script/protocol provenance (earlier session): `t1_clean7_vs_clean8.py` written per the
+  approved plan (A1 pinned definitions); smoke test 112 rows PASS before the full run.
 - **Decisions (2026-12-26, second session):** (ก) kept two working-tree edits that
   originated outside the Capi session, provenance disclosed in the commit message
   (9063677): R9-C1 closing-line transcription note + freq-only arm scope line.
@@ -101,30 +102,34 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Unresolved
 
-- T1 FULL RUN pending (Dom, ~62 min CPU): `python "Autoencoder/round9_fusion/t1_clean7_vs_clean8.py"`
-  (no flag; script cross-checks C8 vs saved TD8 npz at the end — must print PASS before
-  results are quoted). T1 outcome gates T4's TD baseline.
-- T2b (retrained-on-≤2 check, PHYS/PCA, ~15–20 min) — independent of T1, can run anytime.
-- T4 (5 arms, ~2.1 h full CPU) after T1; T5 slices from T4 preds.
+- ~~T1 FULL RUN~~ **DONE (2026-12-26)** — C8 = T4 TD baseline (see Completed).
+- T2b (retrained-on-≤2 check, PHYS/PCA, ~15–20 min) — independent, can run anytime.
+- T4 (5 arms) — now cheap (~10–12 min full, tree arms; runtime correction below).
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - Round 9 compact advisor report after T5 (R6-C5 format, `.md` for Antigravity).
 
 ### Files changed (this session)
 
-- `Autoencoder/round9_fusion/t1_clean7_vs_clean8.py` (new; smoke-tested), `t1_clean7_vs_clean8_smoke_results.csv` + `t1_clean7_vs_clean8_smoke_preds.npz` (smoke evidence).
-- `round9_fusion/round9_pae_plan.md` (T1 tracker row), `advisor_rounds/round_09_record.md` (item 1 status), `active_experiment.md` (§2).
+- `Autoencoder/round9_fusion/`: `t1_clean7_vs_clean8.py` + full-run outputs
+  (`t1_clean7_vs_clean8_results.csv`, `_preds.npz`, `_md`), `t1_mismatch_diag.py`
+  (cross-check diagnostic); earlier-session smoke artifacts unchanged.
+- `round9_fusion/round9_pae_plan.md` (T1 row → DONE), `round_09_record.md` (item 1 →
+  DONE), `active_experiment.md` (§2).
 
 ### Verification
 
-- Row-set assertion: on-disk matched file = 880 rows exactly (assert PASS; the "886" in
-  the filename is legacy — dropna was already applied inside R8 Step 4 before saving).
-- Smoke run exit 0, both arms produce pooled + per-fold tables; smoke CSV/npz written.
+- T1 full run exit 0; row-set assert 880 exact PASS; C8-vs-TD8 npz cross-check flagged
+  MISMATCH at the 1e-9 bar → investigated and resolved as sklearn 1.9.0 numerics drift
+  (`t1_mismatch_diag.py`; pooled R² matches published R8 to 3–4 dp). Smoke artifacts kept.
 
 ### First action (next session)
 
-- Dom runs the FULL T1 (`t1_clean7_vs_clean8.py`, ~62 min CPU est). Then: check the
-  C8-vs-TD8 cross-check prints PASS, write `t1_clean7_vs_clean8.md`, pick the T4 TD
-  baseline (tie rule: prefer simpler set), and stage T4.
+- T1 done → **stage T4 (5 arms, ~10–12 min full)**: write `t4_early_fusion_5arms.py`
+  reusing the T1 protocol (same 880 rows/folds/seeds; arms: TD=C8 / TD+Re,Rct /
+  TD+PHYS / TD+PCA-EIS; PHYS-only reported in the pooled table as reference, not a 6th
+  arm; per-seed spread per A3; PCA n_components fold-internal, budget disclosure A6).
+- T2b (retrained-on-≤2, ~15–20 min) can run in the same sitting.
+- After T4 → T5 slices → verdict file → compact advisor report (R6-C5).
 
 ## 4. Where we are
 

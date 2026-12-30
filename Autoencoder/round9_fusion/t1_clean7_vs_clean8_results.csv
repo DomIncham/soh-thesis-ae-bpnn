@@ -1,0 +1,9 @@
+Arm,TestBattery,Family,Cfg,InnerValMAE,MAE,RMSE,R2,n_test
+C7,B0005,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",4.6028,2.716,3.0851,0.8789,276
+C7,B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",2.3154,3.5102,3.8889,0.8705,276
+C7,B0007,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",3.7326,1.8947,2.0711,0.9207,276
+C7,B0018,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",3.1157,4.6665,6.2155,0.4773,52
+C8,B0005,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",3.9207,2.3779,2.8854,0.894,276
+C8,B0006,RF,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",2.3497,3.2268,3.6325,0.887,276
+C8,B0007,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",2.8681,1.7613,2.1116,0.9176,276
+C8,B0018,GBR,"{""n_estimators"": 300, ""learning_rate"": 0.05, ""max_depth"": 2}",2.3387,3.633,5.9842,0.5155,52
