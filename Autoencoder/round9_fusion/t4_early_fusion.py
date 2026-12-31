@@ -40,6 +40,7 @@ PHYS = pd.read_csv(R8 + r"\step3_phys_features_887.csv")
 PFEATS = [c for c in PHYS.columns if c not in ("Battery", "Cycle")]       # 17 descriptors (R8 PHYS arm)
 df = df.merge(PHYS, on=["Battery", "Cycle"], how="left", suffixes=("", "_p"))
 assert df[PFEATS].notna().all().all(), "phys join dropped rows"
+print(f"R6-C4 disclosure: phys join complete {len(df)}/880 rows, 0 fallback (asserted)")
 RE_IM = [c for c in df.columns if c.startswith(("Re_p", "Im_p"))]
 ARMS = {
     "TD8":       (CLEAN8, None),

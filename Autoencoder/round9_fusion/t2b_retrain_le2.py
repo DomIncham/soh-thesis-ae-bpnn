@@ -44,6 +44,7 @@ F = pd.read_csv(f"{R8}\\step3_phys_features_887.csv")
 FP = [c for c in F.columns if c not in ("Battery", "Cycle")]          # 17 descriptors (R8 PHYS arm)
 df = sub.merge(F, on=["Battery", "Cycle"], how="left", suffixes=("", "_p"))
 assert df[FP].notna().all().all(), "phys join dropped rows"
+print(f"R6-C4 disclosure: <=2 subset {len(df)} rows built by slicing only; 0 fallback (asserted)")
 BATTS = sorted(df.Battery.unique())
 ARMS = {
     "PHYS17": (FP, None),
