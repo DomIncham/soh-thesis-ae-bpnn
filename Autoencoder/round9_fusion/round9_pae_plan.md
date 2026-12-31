@@ -25,7 +25,7 @@ accepted documented negative result, TD model retained as final estimator.
 | T2b | Retrained-on-≤2 check (PHYS, PCA) | ✅ DONE (2026-12-31): retrained-≤2 PHYS 0.3228 / PCA 0.3665 pooled — below their ≤3-trained slices; far below TD8 0.882 → Task 2 CLOSED negative from BOTH sides | `t2b_retrain_le2.{py,csv,md}` |
 | T3 | B0018 domain shift (campaign = hypothesis only) | ✅ DONE — 23/34 large-shift flags; cause left open | `t3_b0018_domain_shift.*` |
 | T4 | 5-arm early fusion | ✅ DONE (2026-12-30): TD8+PHYS17 pooled **0.8922** > TD8 0.8841 (+0.0081, outside seed spread → counts as win per A3); TD8+Re/Rct 0.8727 and TD8+PCA96 0.7821 both HURT; PHYS-only 0.4533 == R8 published (protocol check ✓) | `t4_early_fusion.{py,csv,md,npz}` |
-| T5 | Incremental contribution / verdict | ⬜ NOW UNBLOCKED — T4 preds saved (npz per seed); slices + residual correlation next; B0018 verdict via T3 lens (A4) | — |
+| T5 | Incremental contribution / verdict | ✅ DONE (2026-12-31): NOT consistent → **TD-only retained as final estimator** (pre-authorized negative result); localized wins beyond spread on B0007/B0018/90–95 band/early-life vs losses on B0006 + high-SOH; details `t5_verdict.md` | `t5_slices_verdict.py`, `t5_slices_results.csv`, `t5_verdict.md` |
 
 ## 4-Rule check
 
