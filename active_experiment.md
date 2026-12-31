@@ -112,36 +112,38 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 
 ### Unresolved
 
-- ~~T1 FULL RUN~~ **DONE (2026-12-26)** — C8 = T4 TD baseline (see Completed).
-- ~~T2b~~ **DONE (2026-12-31)**; ~~T4~~ **DONE (2026-12-30)** (see Completed).
-- **T5 (next)**: slices from T4 saved preds (per-seed npz) — per-battery, campaign split,
-  SOH bins, weak regions (A8: MAE-first, raw cycle positions); B0018 read through the T3
-  lens (A4); residual correlation TD-only vs freq arms; verdict file `t5_verdict.md`.
-- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
-- Round 9 compact advisor report after T5 (R6-C5 format, `.md` for Antigravity).
+- **Round 9 tasks T1–T5 + T2b: ALL DONE (2026-12-26 → 31).** Verdicts: T2 closed negative
+  both sides; T3 = 23/34 shift flags (cause open); T4 = TD8+PHYS17 0.8922 > TD8 0.8841
+  (A3 win pooled); T5 slices → fusion gains NOT consistent → **TD-only retained as final
+  estimator** (pre-authorized negative result); B0018/early-life gains read via T3 lens.
+- **Remaining: the Round 9 compact advisor report** (R6-C5 format, `.md` for Antigravity)
+  — draft next session, then humanize pass + GitHub link verification (raw.githubusercontent
+  HTTP-200 + content cross-check) before Dom sends it.
+- CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (carried).
 
 ### Files changed (this session)
 
-- `Autoencoder/round9_fusion/`: `t1_clean7_vs_clean8.py` + full-run outputs
-  (`t1_clean7_vs_clean8_results.csv`, `_preds.npz`, `_md`), `t1_mismatch_diag.py`
-  (cross-check diagnostic); earlier-session smoke artifacts unchanged.
-- `round9_fusion/round9_pae_plan.md` (T1 row → DONE), `round_09_record.md` (item 1 →
-  DONE), `active_experiment.md` (§2).
+- `Autoencoder/round9_fusion/`: `t1_clean7_vs_clean8.py` + outputs (results/npz/md),
+  `t1_mismatch_diag.py`; `t4_early_fusion.py` + outputs (results/npz/md);
+  `t2b_retrain_le2.py` + outputs (results/npz/md); `t5_slices_verdict.py` +
+  `t5_slices_results.csv` + `t5_verdict.md`; `round9_pae_plan.md` tracker (T1/T2b/T4/T5
+  → DONE), `active_experiment.md` (§2), smoke artifacts kept.
 
 ### Verification
 
-- T1 full run exit 0; row-set assert 880 exact PASS; C8-vs-TD8 npz cross-check flagged
-  MISMATCH at the 1e-9 bar → investigated and resolved as sklearn 1.9.0 numerics drift
-  (`t1_mismatch_diag.py`; pooled R² matches published R8 to 3–4 dp). Smoke artifacts kept.
+- T1 exit 0; row-set assert 880 PASS; C8-vs-TD8 npz cross-check MISMATCH at 1e-9 →
+  resolved as sklearn 1.9.0 drift (`t1_mismatch_diag.py`; pooled R² == published R8).
+- T4 exit 0 (6 runs); TD8 arm reproduces T1 exactly (pooled 0.8841, fold-MAE
+  2.7497/2.8023); PHYS17-only reproduces R8 published 0.4533.
+- T5: slice alignment asserted (y identical, TD8 pooled == 0.8841) before any slice quoted;
+  MAE-first (A8); n printed for every slice; the two n<13 bins flagged unstable.
 
 ### First action (next session)
 
-- T1 done → **stage T4 (5 arms, ~10–12 min full)**: write `t4_early_fusion_5arms.py`
-  reusing the T1 protocol (same 880 rows/folds/seeds; arms: TD=C8 / TD+Re,Rct /
-  TD+PHYS / TD+PCA-EIS; PHYS-only reported in the pooled table as reference, not a 6th
-  arm; per-seed spread per A3; PCA n_components fold-internal, budget disclosure A6).
-- T2b (retrained-on-≤2, ~15–20 min) can run in the same sitting.
-- After T4 → T5 slices → verdict file → compact advisor report (R6-C5).
+- **Draft the Round 9 compact advisor report** (R6-C5, `.md`): scope = 5 advisor tasks +
+  T2b, verdicts with row-set labels, links to pinned commits; then run the humanize pass
+  and click-test every GitHub link (HTTP-200 via raw.githubusercontent.com + numbers
+  cross-checked against the report) before handing the `.md` to Antigravity.
 
 ## 4. Where we are
 
