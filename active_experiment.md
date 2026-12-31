@@ -59,7 +59,17 @@ When a new advisor round starts, update these fields. Never leave a previous rou
 
 Record only the latest session's handoff. Do not paste full logs or historical detail here.
 
-### Completed (T1 FULL RUN done — C8 baseline decided, 2026-12-26)
+### Completed (T4 + T2b FULL RUN done, 2026-12-30/31)
+
+- **T4 DONE (2026-12-30, ~25 min):** 5 arms + reference on the identical 880 matched rows.
+  Pooled: TD8 0.8841 (== T1 ✓) | **TD8+PHYS17 0.8922 (+0.0081, counts as a win per A3 —
+  outside TD8's seed spread ±0.0002)** | TD8+Re/Rct 0.8727 (hurts) | TD8+PCA96 0.7821
+  (hurts) | PHYS17-only 0.4533 (== R8 published 0.453 — protocol check ✓) | REF_PCA96
+  0.4702 (reference). Grid deviation (min_samples_leaf 1→2, RF cand-3 300→500) caught via
+  TD8-smoke==T1-smoke check before the full run. T4 preds saved per seed (npz) → T5.
+- **T2b DONE (2026-12-31):** retrained-on-≤2 (474 rows, in-subset LOBO): PHYS 0.3228 /
+  PCA 0.3665 — Task 2 (LabelDist ≤2 vs ≤3) now CLOSED negative from BOTH sides
+  (evaluation-side T2 + retraining-side T2b). R6-C4 fallback: none (subset slicing only).
 
 - **T1 DONE (2026-12-26, full run ~5 min):** pooled C8 R² **0.8841** / MAE 2.5249 vs C7
   0.8717 / 2.8228 on the identical 880-row matched set (nested LOBO, fold-internal
@@ -103,8 +113,10 @@ Record only the latest session's handoff. Do not paste full logs or historical d
 ### Unresolved
 
 - ~~T1 FULL RUN~~ **DONE (2026-12-26)** — C8 = T4 TD baseline (see Completed).
-- T2b (retrained-on-≤2 check, PHYS/PCA, ~15–20 min) — independent, can run anytime.
-- T4 (5 arms) — now cheap (~10–12 min full, tree arms; runtime correction below).
+- ~~T2b~~ **DONE (2026-12-31)**; ~~T4~~ **DONE (2026-12-30)** (see Completed).
+- **T5 (next)**: slices from T4 saved preds (per-seed npz) — per-battery, campaign split,
+  SOH bins, weak regions (A8: MAE-first, raw cycle positions); B0018 read through the T3
+  lens (A4); residual correlation TD-only vs freq arms; verdict file `t5_verdict.md`.
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted.
 - Round 9 compact advisor report after T5 (R6-C5 format, `.md` for Antigravity).
 
