@@ -116,9 +116,11 @@ Record only the latest session's handoff. Do not paste full logs or historical d
   both sides; T3 = 23/34 shift flags (cause open); T4 = TD8+PHYS17 0.8922 > TD8 0.8841
   (A3 win pooled); T5 slices → fusion gains NOT consistent → **TD-only retained as final
   estimator** (pre-authorized negative result); B0018/early-life gains read via T3 lens.
-- **Remaining: the Round 9 compact advisor report** (R6-C5 format, `.md` for Antigravity)
-  — draft next session, then humanize pass + GitHub link verification (raw.githubusercontent
-  HTTP-200 + content cross-check) before Dom sends it.
+- **Round 9 advisor report: DONE and verified (2026-12-31)** —
+  `Autoencoder/round9_fusion/round_09_report_to_advisor.md` (17 links pinned to one
+  commit, all click-tested HTTP-200 via raw.githubusercontent.com; every headline number
+  hard-asserted against the pinned artifacts by `verify_report_numbers.py`, exit 0).
+  Ready for Dom to convert in Antigravity.
 - CS2_21 FULL-R² correction wherever R7-C6.2 numbers are quoted (carried).
 
 ### Files changed (this session)
