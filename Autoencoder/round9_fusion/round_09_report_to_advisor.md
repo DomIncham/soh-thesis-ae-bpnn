@@ -27,9 +27,9 @@ either one. Clean-8 wins on both pooled metrics and on three of the four batteri
 Per-fold R², Clean-8: B0005 0.8940, B0006 0.8870, B0007 0.9176, B0018 0.5155 (Clean-7:
 0.8789, 0.8705, 0.8173, 0.4773). This reverses the historical Clean-7 preference from the
 Round 4-era protocols, so Clean-8 is the time branch for everything below. A re-run of
-Clean-8 also reproduces the saved Round 8 predictions to three or four decimals; the one
-larger difference (a single B0007 row) traces to a scikit-learn numeric change between
-runs, which I verified with a diagnostic script rather than assuming.
+Clean-8 gives the same pooled R² to three decimals (0.884) and stays within a few
+thousandths on typical rows; one B0007 row moves by about 0.25, and a diagnostic script
+traces that drift to a scikit-learn numeric change between library versions.
 
 Task 1 script and outputs:
 [t1_clean7_vs_clean8.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/6e0ef84421b86448e90c5c9384e34193e9c533bc/Autoencoder/round9_fusion/t1_clean7_vs_clean8.py),
@@ -43,8 +43,9 @@ The slicing view (no retraining) says tighter label mapping does not unmask a fr
 advantage: on the ==1, <=2 and <=3 subsets, TD8 stays at 0.881 to 0.884 pooled while PHYS
 stays at 0.410 to 0.453, with the ranking unchanged. To make sure this is not an artifact
 of evaluating models trained on looser labels, I also retrained the frequency arms inside
-the <=2 subset (474 rows) with the same nested protocol and seeds. Retraining made them
-slightly worse, not better.
+the <=2 subset (474 rows) with the same nested protocol and seeds. Retraining did not
+recover anything: PHYS falls from 0.4125 (sliced) to 0.3228 (retrained), PCA-EIS from
+0.3769 to 0.3665.
 
 | Arm (trained and tested inside the <=2 subset) | Pooled R² | [seed spread] |
 |---|---|---|
@@ -63,11 +64,11 @@ Task 2b retrained check:
 
 ## 3. Task 3: B0018 impedance distributions (diagnostic only)
 
-Within comparable SOH ranges, B0018 differs substantially from B0005/06/07: 23 of 34
-feature-level tests show a large distribution shift, with the largest effects on Rct
+Within comparable SOH ranges, B0018 differs from B0005/06/07: 23 of 34 feature-level
+tests exceed the large-shift threshold, with the largest effects on Rct
 (effect size +0.87/+1.00) and Rtot (+0.74/+0.99). The separate measurement campaign
-remains a possible explanation, not an established cause, exactly as you asked. This
-diagnostic is kept separate from the performance results below.
+remains a possible explanation, not an established cause, as you framed it in the Round 8
+letter. This diagnostic is kept separate from the performance results below.
 
 Task 3 files:
 [t3_b0018_domain_shift.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/6e0ef84421b86448e90c5c9384e34193e9c533bc/Autoencoder/round9_fusion/t3_b0018_domain_shift.py),
@@ -93,9 +94,10 @@ representation in Round 8.
 The strict ablation you asked for is the first three rows: time-only, frequency-only,
 time-plus-frequency. Concatenating the full physical set with the time features is the
 only fusion arm that improves on time-only (about 0.008 R² pooled, outside the seed
-spread of time-only). Adding just Re and Rct hurts slightly, and PCA-reduced EIS hurts
-clearly. Phys-only reproduces the Round 8 result (0.453) on the same rows, which I read
-as a check that the protocol did not drift.
+spread of time-only). Adding just Re and Rct also lands below time-only (0.8727 vs
+0.8841), and PCA-reduced EIS falls well short (0.7821). Phys-only lands at 0.4533, close
+to the 0.455 Round 8 reported on its 886-row set, which I read as a check that the
+protocol did not drift.
 
 Task 4 script and outputs:
 [t4_early_fusion.py](https://github.com/DomIncham/soh-thesis-ae-bpnn/blob/6e0ef84421b86448e90c5c9384e34193e9c533bc/Autoencoder/round9_fusion/t4_early_fusion.py),
@@ -113,12 +115,12 @@ B0018 (3.265 vs 3.633, 0.37), the 90 to 95 SOH band (2.069 vs 2.232, 0.16), and 
 of the data outside the weak early region (2.351 vs 2.471). Where it loses: B0006 as a
 whole battery (3.304 vs 3.227) and the higher-SOH bands, including 85 to 90 (1.798 vs
 1.720) and 95 to 100 (4.238 vs 4.031, a 12-row slice). Residual correlations say the same
-thing in a different way: the errors of the fused arm overlap the time-only errors almost
-completely (r about 0.97), so the pooled gain is thin, and a reference arm with nearly
-uncorrelated residuals (r about 0.15) still hurts when fused, which tells me
-complementarity by itself is not enough; the added features must also carry usable signal.
+thing in a different way: the fused arm's errors track the time-only errors (r = 0.97),
+so the pooled gain is thin, and a reference arm whose residuals are close to
+uncorrelated (r = 0.15) still hurts when fused, which tells me complementarity by
+itself is not enough; the added features must also carry usable signal.
 
-Taking your Task 5 wording directly: the improvement is not consistent, so this is a
+On your Task 5 wording: the improvement is not consistent, so this is a
 documented negative result for early fusion, and the time-domain model remains the final
 estimator. The fused arm is kept as evidence, not as the deliverable.
 
@@ -132,16 +134,16 @@ Task 5 slicing script and outputs:
 Your Round 8 letter already tested prediction-level fusion: blending the frequency arm
 into the time-domain prediction degraded the time model at every blending weight, and the
 new per-cell breakdown does not overturn that. The one region where frequency features
-looked genuinely complementary, early life and B0018, is exactly where the diagnostic in
-Task 3 found the impedance distributions shifted, so I read those gains as the frequency
-channel compensating for a distribution the time features do not cover there, not as a
-generic fusion effect. I therefore kept the protocol at early fusion, as your letter asked.
+looked complementary, early life and B0018, is where the diagnostic in Task 3 found the
+impedance distributions shifted, so I read those gains as the frequency channel
+compensating for a distribution the time features do not cover there, not as a generic
+fusion effect. I kept the protocol at early fusion, as your letter asked.
 
 ## 7. Disclosures
 
 - One grid deviation (a random-forest leaf parameter and a candidate count) was caught
   during a smoke test before the full runs and corrected; after the fix, the time-only
-  arm reproduced the Round 8 numbers exactly.
+  arm reproduced the Round 8 pooled numbers to three decimals (0.884).
 - Two slices in the per-cell table have fewer than 13 rows and are labeled weak evidence
   rather than results.
 - The matched 880-row set discloses its 0.00% fallback rate in every script run; the
